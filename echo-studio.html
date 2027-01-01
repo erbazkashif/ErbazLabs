@@ -370,6 +370,243 @@
       @media (prefers-reduced-motion: reduce) {
         * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
       }
+
+      /* ================= Mobile app design (Android) =================
+         Applies ONLY at <=768px. Desktop rules above are untouched.
+         Palette: Ivory Silk / Garnet / Sage Teal (light),
+         Garnet Dark (dark) — from the Android design system. */
+      .m-only { display: none !important; }
+      @media (max-width: 768px) {
+        .m-only { display: revert !important; }
+        :root {
+          --bg: #1B1112; --bg-2: #24191A; --panel: #281D1E; --panel-2: #332729;
+          --line: #564145; --line-soft: #3E3133;
+          --text: #F3DDE0; --text-2: #DDBFC3; --text-3: #C4A6AB;
+          --accent: #91D3C5; --accent-strong: #83C5B7; --accent-dim: rgba(145,211,197,0.16);
+          --red: #FFB4AB; --red-dim: rgba(255,180,171,0.16); --amber: #F2C078;
+          --track: #3E3133; --shadow: 0 10px 30px rgba(0,0,0,0.35); --radius: 20px;
+          --m-primary: #8C1D40; --m-on-primary: #FFFFFF; --m-primary-text: #FFB2BF;
+          --m-mint: #025349; --m-on-mint: #AAEDDF; --m-pink: #332729; --m-pink-2: #3E3133;
+          --m-card: #281D1E; --m-outline: #564145;
+        }
+        [data-theme="light"] {
+          --bg: #FCF8F6; --bg-2: #FFF0F1; --panel: #FFFFFF; --panel-2: #FFF0F1;
+          --line: #DDBFC3; --line-soft: #F0D9DC;
+          --text: #24191A; --text-2: #564145; --text-3: #6E565B;
+          --accent: #25695E; --accent-strong: #1D564D; --accent-dim: rgba(37,105,94,0.12);
+          --red: #BA1A1A; --red-dim: rgba(186,26,26,0.10); --amber: #8A5A00;
+          --track: #F3DDE0; --shadow: 0 8px 24px rgba(108,0,42,0.08); --radius: 20px;
+          --m-primary: #6C002A; --m-on-primary: #FFFFFF; --m-primary-text: #6C002A;
+          --m-mint: #AAEDDF; --m-on-mint: #003730; --m-pink: #FFF0F1; --m-pink-2: #FEE9EB;
+          --m-card: #FFFFFF; --m-outline: #DDBFC3;
+        }
+        body { background: var(--bg); font-size: 14px; padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+        main { padding: 12px 16px 24px; max-width: 560px; }
+        /* header */
+        header { background: var(--bg); backdrop-filter: none; border-bottom: 1px solid var(--line-soft); }
+        .header-in { padding: 10px 16px; gap: 10px; }
+        .brand-mark { width: 44px; height: 44px; border-radius: 14px; background: var(--m-primary); border: none; color: #fff; }
+        .brand h1 { font-size: 19px; font-weight: 800; color: var(--text); }
+        .brand small { display: block !important; font-size: 12px; color: var(--text-2); font-weight: 500; }
+        .status-pill { background: var(--m-mint); border: none; color: var(--m-on-mint); padding: 9px 14px; font-size: 13px; border-radius: 999px; }
+        .status-pill .status-dot { background: var(--m-on-mint); }
+        .status-pill.live .status-dot, .status-pill.rec .status-dot { background: var(--m-primary-text); box-shadow: none; }
+        #statusText { display: inline !important; }
+        #settingsBtn { display: none; }
+        .m-info-btn { width: 44px; height: 44px; flex: none; border-radius: 50%; border: 1px solid var(--m-outline); background: var(--m-card); color: var(--text); display: grid !important; place-items: center; cursor: pointer; font-size: 18px; font-weight: 700; }
+        /* view switching */
+        .studio-grid { display: none; }
+        body:not(.m-view-library) .library { display: none; }
+        body:not(.m-view-studio) #mStudio { display: none; }
+        body.m-view-settings .privacy, body.m-view-library .privacy { display: none; }
+        .privacy { border-radius: 20px; background: var(--m-pink); border-color: var(--m-outline); }
+        /* cards */
+        .m-card { background: var(--m-card); border: 1px solid var(--m-outline); border-radius: 24px; padding: 16px; margin-bottom: 14px; box-shadow: var(--shadow); }
+        .m-card h3, .m-sec-title { font-size: 17px; font-weight: 800; margin: 0 0 10px; color: var(--text); }
+        /* live input */
+        .m-live-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+        .m-live-dot { width: 9px; height: 9px; border-radius: 50%; background: #1E7B4C; flex: none; }
+        .m-live-title { font-size: 13px; font-weight: 800; letter-spacing: 0.06em; flex: 1; }
+        .m-db { font-family: ui-monospace, monospace; font-weight: 700; font-size: 14px; }
+        #mLiveCard .clip-dot { background: var(--m-pink-2); border-radius: 999px; padding: 3px 10px; font-size: 11px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-2); }
+        #mLiveCard .clip-dot i { display: none; }
+        #mLiveCard .clip-dot.hot { background: var(--red); color: #fff; }
+        #mLiveCard .wave-wrap { background: var(--m-pink); border: none; border-radius: 16px; }
+        #mLiveCard canvas#wave { height: 64px; }
+        .wave-idle-note { font-size: 12px; }
+        #mLiveCard .meter-block { margin-top: 12px; }
+        #mLiveCard .meter-head { display: none; }
+        #mLiveCard .meter { height: 8px; background: var(--m-pink-2); border-radius: 999px; }
+        .m-scale { display: flex !important; justify-content: space-between; font-size: 12px; color: var(--text-2); margin-top: 6px; font-family: ui-monospace, monospace; }
+        /* segmented tabs */
+        .m-tabs { display: flex; background: var(--m-pink-2); border: 1px solid var(--m-outline); border-radius: 999px; padding: 4px; margin-bottom: 16px; }
+        .m-tab { flex: 1; border: none; background: transparent; color: var(--text-2); font-weight: 800; font-size: 14px; padding: 12px 6px; border-radius: 999px; cursor: pointer; min-height: 48px; }
+        .m-tab[aria-selected="true"] { background: var(--m-primary); color: var(--m-on-primary); }
+        /* presets */
+        .m-presets-title { font-size: 18px; font-weight: 800; margin: 2px 0 12px; }
+        #mStudio .preset-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+        #mStudio .preset-chip, #mStudio .vc-chip, #mStudio .chip-indicator {
+          justify-content: center; text-align: center; border-radius: 999px; padding: 12px 6px;
+          background: var(--m-card); border: 1px solid var(--m-outline); color: var(--text);
+          font-size: 13.5px; font-weight: 700; min-height: 50px;
+        }
+        #mStudio .preset-chip.active, #mStudio .vc-chip.active, #mStudio .chip-indicator.active {
+          background: var(--m-primary); border-color: var(--m-primary); color: var(--m-on-primary);
+        }
+        /* gain + monitor/noise grid */
+        .m-gain-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; align-items: stretch; }
+        .m-gain-grid .m-card { margin-bottom: 0; }
+        .m-side-stack { display: flex; flex-direction: column; gap: 12px; }
+        .m-side-stack .m-card { flex: 1; }
+        @media (max-width: 380px) { .m-gain-grid { grid-template-columns: 1fr; } }
+        /* fx sections as cards */
+        #mStudio .fx-section { border: 1px solid var(--m-outline); background: var(--m-card); border-radius: 24px; padding: 16px; margin: 0 0 14px; box-shadow: var(--shadow); }
+        #mStudio .fx-head h3 { font-size: 17px; font-weight: 800; }
+        #mStudio .fx-head h3 svg { color: var(--m-primary-text); }
+        .m-fx-sub { font-size: 13px; color: var(--text-2); margin: -4px 0 8px; }
+        .fx-note { background: var(--m-pink); border-color: var(--m-outline); border-radius: 14px; color: var(--text-2); }
+        /* switches: garnet */
+        .switch input, .mini-switch input { background: var(--track); }
+        .switch input:checked, .mini-switch input:checked { background: var(--m-primary); }
+        .switch { width: 64px; } .switch input { height: 36px; top: 4px; }
+        .switch input::after { width: 28px; height: 28px; top: 4px; }
+        .switch input:checked::after { transform: translateX(24px); }
+        .mini-switch { width: 60px; } .mini-switch input { height: 34px; top: 5px; }
+        .mini-switch input::after { width: 26px; height: 26px; top: 4px; }
+        .mini-switch input:checked::after { transform: translateX(22px); }
+        .switch-row { padding: 0; }
+        .switch-row .lbl { font-size: 16px; font-weight: 800; }
+        .switch-row .hint { font-size: 13px; color: var(--text-2); }
+        /* dials */
+        #echoBody, #reverbBody { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 4px; }
+        #mStudio .ctl { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 6px 2px; gap: 4px; }
+        #mStudio .ctl label { order: 3; font-size: 13px; font-weight: 800; color: var(--text); }
+        #mStudio .ctl .val { order: 2; background: var(--m-pink-2); color: var(--text); border-radius: 999px; padding: 3px 12px; font-size: 13px; min-width: 0; text-align: center; }
+        #mStudio .ctl .tip { order: 6; font-size: 11px; }
+        #mStudio .ctl input[type="range"] { order: 5; width: 100%; accent-color: var(--accent); height: 36px; }
+        .m-dial-wrap { order: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+        .m-dial {
+          --p: 0; --a: -135deg; width: 76px; height: 76px; border-radius: 50%; position: relative; cursor: pointer; touch-action: none;
+          background: conic-gradient(from 225deg, var(--accent) calc(var(--p) * 270deg), var(--m-pink-2) 0deg 270deg, transparent 270deg);
+          -webkit-mask: radial-gradient(circle, transparent 58%, #000 59%); mask: radial-gradient(circle, transparent 58%, #000 59%);
+        }
+        .m-dial-face { position: absolute; inset: 13px; border-radius: 50%; background: var(--m-pink); border: 1px solid var(--m-outline); }
+        .m-dial-needle { position: absolute; left: 50%; top: 50%; width: 3px; height: 20px; border-radius: 2px; background: var(--m-primary-text); transform-origin: 50% 100%; transform: translate(-50%, -100%) rotate(var(--a)); }
+        .m-dial-big .m-dial { width: 104px; height: 104px; }
+        .m-dial-big .m-dial-face { inset: 18px; }
+        .m-step-row { order: 4; display: flex !important; align-items: center; gap: 8px; }
+        .m-step { width: 36px; height: 36px; min-height: 36px; border-radius: 50%; border: none; background: var(--m-pink-2); color: var(--text); font-size: 18px; font-weight: 800; cursor: pointer; display: grid; place-items: center; padding: 0; }
+        .m-range { font-size: 11.5px; color: var(--text-2); font-family: ui-monospace, monospace; min-width: 44px; }
+        /* gain card */
+        #mGainSlot .fx-section { border: none; box-shadow: none; padding: 0; margin: 0; background: transparent; }
+        #mGainSlot .fx-head h3 { font-size: 16px; }
+        #mGainSlot .ctl .val { background: var(--m-mint); color: var(--m-on-mint); }
+        /* gate sliders inside noise card */
+        #gateBody { display: block; }
+        #gateBody .ctl { align-items: stretch; text-align: left; }
+        #gateBody .ctl label { order: 0; } #gateBody .ctl .val { order: 0; align-self: flex-start; }
+        /* devices */
+        .m-devices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .m-devices .field { margin: 0; }
+        .m-devices .field label { text-transform: none; letter-spacing: 0; font-size: 14px; font-weight: 800; color: var(--text); }
+        .m-devices .field select { background: var(--m-pink); border: 1px solid var(--m-outline); border-radius: 14px; font-size: 16px; padding: 12px 10px; color: var(--text); }
+        .m-devices .field .note { display: none; }
+        @media (max-width: 380px) { .m-devices { grid-template-columns: 1fr; } }
+        .warn { border-radius: 16px; margin-bottom: 14px; }
+        /* active preset badge */
+        .m-active-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+        .m-active-row span:first-child { color: var(--text-2); font-size: 14px; font-weight: 600; }
+        .m-active-badge { background: var(--m-mint); color: var(--m-on-mint); font-weight: 800; border-radius: 999px; padding: 7px 16px; font-size: 13.5px; }
+        /* record bar */
+        .m-record-bar { background: var(--m-card); border: 1px solid var(--m-outline); border-radius: 24px; padding: 14px 16px; box-shadow: var(--shadow); position: sticky; bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 30; }
+        .m-record-row { display: flex; align-items: center; gap: 12px; }
+        .m-rec-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--text-3); flex: none; }
+        .m-record-bar.is-rec .m-rec-dot { background: var(--red); animation: pulse 1.2s ease-in-out infinite; }
+        .m-rec-text { flex: 1; min-width: 0; }
+        .m-rec-state { font-size: 12px; font-weight: 800; letter-spacing: 0.07em; color: var(--text-2); text-transform: uppercase; }
+        #mRecordBar .timer-row { margin: 0; display: block; }
+        #mRecordBar .timer { font-size: 26px; font-weight: 700; }
+        #mRecordBar .timer.recording { color: var(--m-primary-text); }
+        #mRecordBar .timer-label { text-align: left; }
+        #timerLabel { display: none; }
+        #mRecordBar .transport { margin: 0; flex-wrap: nowrap; gap: 8px; }
+        #mRecordBar .transport-labels { display: none; }
+        #mRecordBar .rec-btn { width: 72px; height: 72px; background: var(--m-primary); box-shadow: 0 10px 24px rgba(108,0,42,0.30); flex: none; }
+        #mRecordBar .rec-btn.is-rec { background: var(--m-card); border: 3px solid var(--m-primary); }
+        #mRecordBar .rec-btn.is-rec .rec-square { background: var(--m-primary); }
+        #mRecordBar .side-btn { min-width: 48px; height: 48px; padding: 0 10px; border-radius: 999px; background: var(--m-pink); border-color: var(--m-outline); color: var(--text); }
+        #mRecordBar .side-btn span { display: none; }
+        #mRecordBar .side-btn.active { background: var(--m-mint); color: var(--m-on-mint); border-color: transparent; }
+        #takeDownload { margin-top: 12px; border-radius: 999px; background: var(--m-primary); border-color: var(--m-primary); color: var(--m-on-primary); }
+        /* bottom nav */
+        .m-bottom-nav {
+          position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+          display: flex !important; background: var(--m-card); border-top: 1px solid var(--m-outline);
+          padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+        }
+        .m-nav-btn { flex: 1; border: none; background: transparent; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--text-2); font-size: 13px; font-weight: 700; padding: 2px 0; min-height: 56px; }
+        .m-nav-icon { width: 64px; height: 36px; border-radius: 999px; display: grid; place-items: center; }
+        .m-nav-btn[aria-current="page"] { color: var(--m-primary-text); }
+        .m-nav-btn[aria-current="page"] .m-nav-icon { background: var(--m-primary); color: #fff; }
+        /* library */
+        .library { background: transparent; border: none; padding: 4px 0; margin-top: 0; }
+        .library h2 { font-size: 26px; font-weight: 800; text-transform: none; letter-spacing: 0; color: var(--text); }
+        .library .sub { font-size: 13.5px; color: var(--text-2); }
+        .m-lib-count { background: var(--m-pink-2); color: var(--text); font-weight: 800; font-size: 13px; border-radius: 999px; padding: 7px 14px; white-space: nowrap; }
+        .storage-line { color: var(--text-2); }
+        .storage-bar { background: var(--m-pink-2); } .storage-bar i { background: var(--accent); }
+        .rec-item { background: var(--m-card); border: 1px solid var(--m-outline); border-radius: 24px; padding: 16px; flex-wrap: wrap; box-shadow: var(--shadow); }
+        .play-btn { width: 58px; height: 58px; border-radius: 50%; background: var(--m-mint); border: none; color: var(--m-on-mint); }
+        .rec-name { font-size: 15.5px; }
+        .rec-sub { color: var(--text-2); font-size: 13px; }
+        .m-dur { background: var(--m-pink-2); border-radius: 999px; padding: 4px 12px; font-family: ui-monospace, monospace; font-weight: 700; font-size: 13px; align-self: flex-start; }
+        .rec-actions { flex-basis: 100%; justify-content: stretch; border-top: 1px solid var(--line-soft); padding-top: 12px; margin-top: 4px; }
+        .rec-actions .mini-btn { flex: 1; justify-content: center; border-radius: 999px; background: var(--m-pink-2); border: none; color: var(--text); font-size: 13.5px; padding: 10px 6px; }
+        .rec-actions .mini-btn.danger { color: var(--red); background: var(--red-dim); }
+        .rec-actions .mini-btn.confirm { background: var(--red); color: #fff; }
+        .rename-row { background: var(--m-pink); border: 1px solid var(--m-outline); border-radius: 18px; padding: 12px; }
+        .rename-row input { background: var(--m-card); border-color: var(--m-outline); border-radius: 12px; color: var(--text); }
+        .rename-row .mini-btn { border-radius: 999px; background: var(--m-primary); color: var(--m-on-primary); border: none; padding: 10px 18px; }
+        .rename-row .mini-btn:last-child { background: var(--m-pink-2); color: var(--text); }
+        .empty-state { background: var(--m-card); border: 1px dashed var(--m-outline); border-radius: 24px; color: var(--text-2); }
+        .prog { background: var(--m-pink-2); } .prog i { background: var(--accent); }
+        /* settings as page */
+        body.m-view-settings .scrim { display: none; }
+        body.m-view-settings .drawer {
+          position: fixed; top: 65px; left: 0; right: 0; bottom: calc(84px + env(safe-area-inset-bottom));
+          width: auto; max-width: 560px; margin: 0 auto; transform: none; visibility: visible;
+          background: var(--bg); border: none; box-shadow: none; padding: 16px; z-index: 45;
+        }
+        .drawer-head h2 { font-size: 26px; font-weight: 800; }
+        .drawer .field { background: var(--m-card); border: 1px solid var(--m-outline); border-radius: 24px; padding: 16px; margin-top: 14px; box-shadow: var(--shadow); }
+        .drawer .field label { text-transform: none; letter-spacing: 0; font-size: 16px; font-weight: 800; color: var(--text); }
+        .drawer .field select { background: var(--m-pink); border-color: var(--m-outline); border-radius: 14px; color: var(--text); }
+        .drawer .field .note { color: var(--text-2); }
+        .drawer .seg { border: none; gap: 10px; overflow: visible; }
+        .drawer .seg button { border: 1px solid var(--m-outline); border-radius: 999px; background: var(--m-card); color: var(--text); padding: 12px; }
+        .drawer .seg button.active { background: var(--m-primary); color: var(--m-on-primary); border-color: var(--m-primary); }
+        .drawer .btn { border-radius: 999px; background: var(--m-pink-2); border: none; color: var(--text); padding: 13px; }
+        .drawer .btn.danger { color: var(--red); background: var(--red-dim); }
+        .m-set-card { background: var(--m-card); border: 1px solid var(--m-outline); border-radius: 24px; padding: 16px; margin-top: 14px; box-shadow: var(--shadow); }
+        .m-set-card h3 { margin: 0 0 6px; font-size: 16px; font-weight: 800; display: flex; justify-content: space-between; gap: 10px; }
+        .m-set-card h3 .m-set-badge { color: var(--accent); font-family: ui-monospace, monospace; font-size: 13px; }
+        .m-set-card p { margin: 0; color: var(--text-2); font-size: 13.5px; }
+        /* toasts above bottom nav */
+        #toasts { bottom: calc(100px + env(safe-area-inset-bottom)); }
+        .toast { background: var(--m-card); border-color: var(--m-outline); border-radius: 16px; color: var(--text); }
+      }
+
+        /* refinements */
+        #mNoiseSlot .fx-section { border: none; box-shadow: none; padding: 0; margin: 0; background: transparent; }
+        #mGainSlot .fx-head { display: none; }
+        #mGainSlot .ctl { position: relative; }
+        #mGainSlot .ctl label { align-self: flex-start; font-size: 16px; }
+        #mGainSlot .ctl .val { position: absolute; top: 2px; right: 2px; }
+        #echoBody .tip, #reverbBody .tip { display: none; }
+        .brand { min-width: 0; }
+        .status-pill { max-width: 42vw; }
+        #statusText { overflow: hidden; text-overflow: ellipsis; }
+        .play-btn { order: 0; } .rec-meta { order: 1; } .m-dur { order: 2; } .rec-actions { order: 3; }
     </style>
   </head>
   <body>
@@ -2335,6 +2572,430 @@ document.addEventListener("keydown", (e) => {
   fitCanvas();
   drawIdleWave();
   /* Render loop starts only while the microphone is active. */
+})();
+
+
+/* =====================================================================
+   Mobile app design (Android look) — active ONLY at <=768px.
+   Desktop DOM/design/behaviour are untouched: mobile chrome is built
+   by JS, existing controls are moved into mobile containers behind
+   placeholder comments, and everything is restored on resize to
+   desktop. No control is duplicated; listeners stay on the same nodes.
+   ===================================================================== */
+(function mobileDesign() {
+  const mq = window.matchMedia("(max-width: 768px)");
+  let built = false, active = false;
+  const moved = [];      /* {node, placeholder} */
+  const relabeled = [];  /* {el, orig} */
+  let root, liveCard, tabsEl, monitorTab, echoTab, recordBar, bottomNav, infoBtn, libCount, activeBadge, dbReadout, recState, sysThemeBtn;
+  const dialSyncs = [];
+
+  function el(tag, cls, html) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (html != null) e.innerHTML = html;
+    return e;
+  }
+  function move(node, parent) {
+    if (!node) return null;
+    const ph = document.createComment("m-slot");
+    node.parentNode.insertBefore(ph, node);
+    parent.appendChild(node);
+    moved.push({ node, placeholder: ph });
+    return node;
+  }
+  function relabel(elm, text) {
+    if (!elm) return;
+    relabeled.push({ el: elm, orig: elm.textContent });
+    elm.textContent = text;
+  }
+  function sectionOf(id) { const n = $(id); return n ? n.closest(".fx-section") : null; }
+  function fieldOf(id) { const n = $(id); return n ? n.closest(".field") : null; }
+
+  /* ---------- dials synced to the real sliders ---------- */
+  function addDial(sliderId, rangeText, big) {
+    const input = $(sliderId);
+    if (!input) return;
+    const ctl = input.closest(".ctl");
+    const wrap = el("div", "m-dial-wrap m-only" + (big ? " m-dial-big" : ""));
+    const dial = el("div", "m-dial");
+    dial.setAttribute("aria-hidden", "true");
+    dial.innerHTML = '<div class="m-dial-face"></div><div class="m-dial-needle"></div>';
+    wrap.appendChild(dial);
+    const steps = el("div", "m-step-row m-only");
+    const minus = el("button", "m-step", "−"); minus.type = "button";
+    minus.setAttribute("aria-label", "Decrease " + (ctl.querySelector("label") || {}).textContent);
+    const range = el("span", "m-range", rangeText);
+    const plus = el("button", "m-step", "+"); plus.type = "button";
+    plus.setAttribute("aria-label", "Increase " + (ctl.querySelector("label") || {}).textContent);
+    steps.appendChild(minus); steps.appendChild(range); steps.appendChild(plus);
+    ctl.insertBefore(wrap, input);
+    ctl.insertBefore(steps, input);
+    const sync = () => {
+      const min = Number(input.min), max = Number(input.max), v = Number(input.value);
+      const p = max > min ? (v - min) / (max - min) : 0;
+      dial.style.setProperty("--p", p.toFixed(3));
+      dial.querySelector(".m-dial-needle").style.setProperty("--a", (-135 + p * 270).toFixed(1) + "deg");
+    };
+    dialSyncs.push(sync);
+    input.addEventListener("input", sync);
+    const bump = (dir) => {
+      const step = Number(input.step) || 1;
+      const mult = sliderId === "echoDelay" ? 4 : 1;
+      input.value = clamp(Number(input.value) + dir * step * mult, Number(input.min), Number(input.max));
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      sync();
+    };
+    minus.addEventListener("click", () => bump(-1));
+    plus.addEventListener("click", () => bump(1));
+    /* Drag on the dial sets the slider (slider remains the accessible control). */
+    dial.addEventListener("pointerdown", (e) => {
+      if (input.disabled) return;
+      dial.setPointerCapture(e.pointerId);
+      const setFromEvent = (ev) => {
+        const r = dial.getBoundingClientRect();
+        const dx = ev.clientX - (r.left + r.width / 2), dy = ev.clientY - (r.top + r.height / 2);
+        let ang = Math.atan2(dx, -dy) * 180 / Math.PI; /* 0 at top, clockwise */
+        ang = clamp(ang, -135, 135);
+        const p = (ang + 135) / 270;
+        const min = Number(input.min), max = Number(input.max), step = Number(input.step) || 1;
+        input.value = Math.round((min + p * (max - min)) / step) * step;
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        sync();
+      };
+      setFromEvent(e);
+      const mv = (ev) => setFromEvent(ev);
+      const up = () => { dial.removeEventListener("pointermove", mv); dial.removeEventListener("pointerup", up); };
+      dial.addEventListener("pointermove", mv);
+      dial.addEventListener("pointerup", up);
+    });
+    sync();
+  }
+  function syncAllDials() { dialSyncs.forEach((f) => f()); }
+
+  /* ---------- build mobile chrome (once) ---------- */
+  function build() {
+    if (built) return;
+    built = true;
+    const main = document.querySelector("main");
+    root = el("div", "m-only"); root.id = "mStudio";
+    main.insertBefore(root, main.firstChild);
+
+    /* Live input card */
+    liveCard = el("div", "m-card"); liveCard.id = "mLiveCard";
+    const liveHead = el("div", "m-live-head",
+      '<span class="m-live-dot" aria-hidden="true"></span><span class="m-live-title">LIVE INPUT SIGNAL</span>');
+    dbReadout = el("span", "m-db", "— dB");
+    liveHead.appendChild(dbReadout);
+    liveCard.appendChild(liveHead);
+    root.appendChild(liveCard);
+
+    /* Segmented tabs */
+    tabsEl = el("div", "m-tabs"); tabsEl.setAttribute("role", "tablist");
+    tabsEl.setAttribute("aria-label", "Studio sections");
+    const tabMonitor = el("button", "m-tab", "Monitor &amp; Presets");
+    tabMonitor.type = "button"; tabMonitor.setAttribute("role", "tab");
+    tabMonitor.id = "mTabMonitor"; tabMonitor.setAttribute("aria-controls", "mMonitorTab");
+    const tabEcho = el("button", "m-tab", "Echo &amp; Reverb");
+    tabEcho.type = "button"; tabEcho.setAttribute("role", "tab");
+    tabEcho.id = "mTabEcho"; tabEcho.setAttribute("aria-controls", "mEchoTab");
+    tabsEl.appendChild(tabMonitor); tabsEl.appendChild(tabEcho);
+    root.appendChild(tabsEl);
+    tabMonitor.addEventListener("click", () => setTab("monitor"));
+    tabEcho.addEventListener("click", () => setTab("echo"));
+
+    monitorTab = el("div"); monitorTab.id = "mMonitorTab";
+    monitorTab.setAttribute("role", "tabpanel"); monitorTab.setAttribute("aria-labelledby", "mTabMonitor");
+    root.appendChild(monitorTab);
+    const presetsTitle = el("div", "m-presets-title", "Acoustic Presets");
+    monitorTab.appendChild(presetsTitle);
+    const presetSlot = el("div"); presetSlot.id = "mPresetSlot"; monitorTab.appendChild(presetSlot);
+    const gainGrid = el("div", "m-gain-grid");
+    const gainCard = el("div", "m-card"); gainCard.id = "mGainSlot";
+    const sideStack = el("div", "m-side-stack");
+    const monitorCard = el("div", "m-card"); monitorCard.id = "mMonitorSlot";
+    const noiseCard = el("div", "m-card"); noiseCard.id = "mNoiseSlot";
+    sideStack.appendChild(monitorCard); sideStack.appendChild(noiseCard);
+    gainGrid.appendChild(gainCard); gainGrid.appendChild(sideStack);
+    monitorTab.appendChild(gainGrid);
+    const devices = el("div", "m-card m-devices"); devices.id = "mDevices";
+    monitorTab.appendChild(devices);
+    const warnSlot = el("div"); warnSlot.id = "mWarnSlot"; monitorTab.appendChild(warnSlot);
+
+    echoTab = el("div"); echoTab.id = "mEchoTab";
+    echoTab.setAttribute("role", "tabpanel"); echoTab.setAttribute("aria-labelledby", "mTabEcho");
+    const activeRow = el("div", "m-active-row", "<span>Active Preset</span>");
+    activeBadge = el("span", "m-active-badge", uiPrefs.preset);
+    activeRow.appendChild(activeBadge);
+    echoTab.appendChild(activeRow);
+    root.appendChild(echoTab);
+
+    /* Record bar */
+    recordBar = el("div", "m-record-bar"); recordBar.id = "mRecordBar";
+    const recRow = el("div", "m-record-row");
+    recRow.appendChild(el("span", "m-rec-dot"));
+    const recText = el("div", "m-rec-text");
+    recState = el("div", "m-rec-state", "Ready to record");
+    recText.appendChild(recState);
+    const timerSlot = el("div"); timerSlot.id = "mTimerSlot"; recText.appendChild(timerSlot);
+    recRow.appendChild(recText);
+    const transportSlot = el("div"); transportSlot.id = "mTransportSlot"; recRow.appendChild(transportSlot);
+    recordBar.appendChild(recRow);
+    const dlSlot = el("div"); dlSlot.id = "mDlSlot"; recordBar.appendChild(dlSlot);
+    root.appendChild(recordBar);
+
+    /* Header info button */
+    infoBtn = el("button", "m-info-btn m-only", "i");
+    infoBtn.type = "button"; infoBtn.setAttribute("aria-label", "About Echo Studio");
+    infoBtn.addEventListener("click", () =>
+      toast("Echo Studio — live echo, reverb and recording, processed and stored locally on your device. Nothing is uploaded."));
+    els.settingsBtn.parentNode.insertBefore(infoBtn, els.settingsBtn);
+
+    /* Library count badge */
+    libCount = el("span", "m-lib-count m-only", "0 recordings");
+    const libHead = document.querySelector(".lib-head");
+    if (libHead) libHead.appendChild(libCount);
+
+    /* Settings info cards + System theme (mobile only) */
+    const drawer = els.drawer;
+    const audioCard = el("div", "m-set-card m-only",
+      '<h3>Audio Quality <span class="m-set-badge">WAV · 16-bit</span></h3>' +
+      "<p>Takes up to 10 minutes save as uncompressed mono WAV. Longer takes stay in a compact format to protect phone memory.</p>");
+    const modeCard = el("div", "m-set-card m-only",
+      '<h3>Recording Mode <span class="m-set-badge">Processed</span></h3>' +
+      "<p>Live echo, reverb, gain, noise gate and voice changer are preserved in the saved recording.</p>");
+    const privacyCard = el("div", "m-set-card m-only",
+      "<h3>Privacy</h3><p>Your microphone audio and recordings are processed and stored locally on your device. Nothing is uploaded to a server.</p>");
+    const firstField = drawer.querySelector(".field");
+    drawer.insertBefore(audioCard, firstField);
+    drawer.insertBefore(modeCard, firstField);
+    drawer.appendChild(privacyCard);
+    sysThemeBtn = el("button", "m-only", "System");
+    sysThemeBtn.type = "button"; sysThemeBtn.setAttribute("aria-pressed", "false");
+    sysThemeBtn.addEventListener("click", () => {
+      uiPrefs.theme = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      applyTheme(); saveSettings();
+      toast("Theme set from your system preference (" + uiPrefs.theme + ").");
+    });
+    const seg = drawer.querySelector(".seg");
+    if (seg) seg.insertBefore(sysThemeBtn, seg.firstChild);
+
+    /* Bottom navigation */
+    bottomNav = el("nav", "m-bottom-nav m-only");
+    bottomNav.setAttribute("aria-label", "Echo Studio");
+    const navItems = [
+      ["studio", "Studio", '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg>'],
+      ["library", "Library", '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg>'],
+      ["settings", "Settings", '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>']
+    ];
+    navItems.forEach(([view, label, icon]) => {
+      const b = el("button", "m-nav-btn", '<span class="m-nav-icon">' + icon + "</span><span>" + label + "</span>");
+      b.type = "button"; b.dataset.view = view;
+      b.addEventListener("click", () => setView(view));
+      bottomNav.appendChild(b);
+    });
+    document.body.appendChild(bottomNav);
+
+    /* Dials (hidden on desktop via .m-only) */
+    addDial("micGain", "0–200%", true);
+    addDial("echoDelay", "0–1k");
+    addDial("echoFeedback", "0–90%");
+    addDial("echoWet", "0–100%");
+    addDial("echoDry", "0–100%");
+    addDial("revRoom", "0–100%");
+    addDial("revDecay", "0–100%");
+    addDial("revDamp", "0–100%");
+    addDial("revMix", "0–100%");
+    addDial("vcPitch", "−6–+6");
+
+    /* Keep dials/badge/count in sync with programmatic changes */
+    new MutationObserver(() => { if (active) { syncAllDials(); activeBadge.textContent = uiPrefs.preset; } })
+      .observe(els.presetRow, { attributes: true, subtree: true, attributeFilter: ["class"] });
+    new MutationObserver(() => { if (active) syncAllDials(); })
+      .observe($("vcPresetRow"), { attributes: true, subtree: true, attributeFilter: ["class"] });
+    new MutationObserver(() => { if (active) decorateLibrary(); })
+      .observe(els.libList, { childList: true });
+    new MutationObserver(() => { if (active) syncRecordBar(); })
+      .observe(els.statusText, { childList: true, characterData: true, subtree: true });
+    new MutationObserver(() => { if (active) formatTimerMobile(); })
+      .observe(els.timer, { childList: true, characterData: true, subtree: true });
+    setInterval(() => { if (active) updateDb(); }, 200);
+  }
+
+  function updateDb() {
+    if (!Engine.active) { dbReadout.textContent = "— dB"; return; }
+    const pct = Number(els.meter.getAttribute("aria-valuenow") || 0);
+    const db = pct / 100 * 60 - 60;
+    dbReadout.textContent = db.toFixed(1) + " dB";
+  }
+  function formatTimerMobile() {
+    const t = els.timer.textContent.trim();
+    const parts = t.split(":");
+    if (parts.length === 2) els.timer.textContent = "00:" + parts[0].padStart(2, "0") + ":" + parts[1];
+  }
+  function syncRecordBar() {
+    const st = Recorder.state;
+    recordBar.classList.toggle("is-rec", st !== "idle");
+    recState.textContent = st === "recording" ? "Recording" : st === "paused" ? "Paused" : "Ready to record";
+  }
+
+  /* Library: duration pill + Share button (mobile only) */
+  function decorateLibrary() {
+    const items = els.libList.querySelectorAll(".rec-item");
+    libCount.textContent = items.length + (items.length === 1 ? " recording" : " recordings");
+    items.forEach((item) => {
+      if (!item.querySelector(".m-dur")) {
+        const sub = item.querySelector(".rec-sub");
+        const seg = sub ? sub.textContent.split("·").map((s) => s.trim()) : [];
+        const dur = seg.find((s) => /^\d+:\d{2}(:\d{2})?$/.test(s));
+        if (dur) item.appendChild(el("span", "m-dur m-only", dur));
+      }
+      const actions = item.querySelector(".rec-actions");
+      if (actions && !actions.querySelector(".m-share")) {
+        const share = el("button", "mini-btn m-share m-only", "Share");
+        share.type = "button";
+        share.addEventListener("click", async () => {
+          const playBtn = item.querySelector(".play-btn");
+          const id = Number(playBtn && playBtn.dataset.id);
+          const name = (playBtn && playBtn.dataset.name) || "Echo Studio recording";
+          let blob = null;
+          try { blob = await Store.getBlob(id); } catch (e) { toast("Could not load that recording: " + e.message, true); return; }
+          if (!blob) { toast("That recording's audio is missing from local storage.", true); return; }
+          const ext = blob.type && blob.type.includes("wav") ? "wav" : ((blob.type || "").split("/")[1] || "webm").split(";")[0];
+          const file = new File([blob], takeFilename(name, ext), { type: blob.type || "audio/wav" });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            try { await navigator.share({ files: [file], title: name }); return; }
+            catch (e) { if (e && e.name === "AbortError") return; }
+          }
+          const dl = item.querySelector(".dl");
+          if (dl) dl.click(); else toast("Sharing is not supported in this browser — use Download.", true);
+        });
+        const dl = actions.querySelector(".dl");
+        actions.insertBefore(share, dl || null);
+        if (dl) dl.textContent = "Download";
+      }
+    });
+  }
+
+  function setTab(tab) {
+    const monitor = tab === "monitor";
+    monitorTab.style.display = monitor ? "" : "none";
+    echoTab.style.display = monitor ? "none" : "";
+    $("mTabMonitor").setAttribute("aria-selected", monitor ? "true" : "false");
+    $("mTabEcho").setAttribute("aria-selected", monitor ? "false" : "true");
+    liveCard.style.display = monitor ? "" : "none";
+    if (!monitor) activeBadge.textContent = uiPrefs.preset; else fitCanvas();
+  }
+  function setView(view) {
+    document.body.classList.remove("m-view-studio", "m-view-library", "m-view-settings");
+    document.body.classList.add("m-view-" + view);
+    bottomNav.querySelectorAll(".m-nav-btn").forEach((b) => {
+      if (b.dataset.view === view) b.setAttribute("aria-current", "page");
+      else b.removeAttribute("aria-current");
+    });
+    if (view === "settings") refreshDevices();
+    if (view === "library") decorateLibrary();
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- activate / deactivate ---------- */
+  function activate() {
+    if (active) return;
+    build();
+    active = true;
+    /* Move existing controls into the mobile layout */
+    move(document.querySelector(".wave-wrap"), liveCard);
+    move(document.querySelector(".meter-block"), liveCard);
+    liveCard.appendChild(el("div", "m-scale m-only", "<span>-48</span><span>0 dB</span>"));
+    const liveHead = liveCard.querySelector(".m-live-head");
+    move(els.clipDot, liveHead);
+    move(els.presetRow, $("mPresetSlot"));
+    move(sectionOf("micGain"), $("mGainSlot"));
+    const monitorRow = els.monitorToggle.closest(".switch-row");
+    move(monitorRow, $("mMonitorSlot"));
+    move(sectionOf("gateOn"), $("mNoiseSlot"));
+    move(fieldOf("micSelect"), $("mDevices"));
+    move(fieldOf("outSelect"), $("mDevices"));
+    move(els.monitorWarn, $("mWarnSlot"));
+    move(sectionOf("echoOn"), echoTab);
+    move(sectionOf("reverbOn"), echoTab);
+    move(sectionOf("vcOn"), echoTab);
+    move(document.querySelector(".timer-row"), $("mTimerSlot"));
+    move(document.querySelector(".transport"), $("mTransportSlot"));
+    move(document.querySelector(".transport-labels"), recordBar);
+    move(els.takeDownload, $("mDlSlot"));
+
+    /* App wording on mobile (restored on desktop) */
+    relabel(document.querySelector(".brand small"),
+      Engine.ctx ? (Engine.ctx.sampleRate / 1000).toFixed(1) + " kHz • WAV" : "Live echo & reverb • WAV");
+    relabel(monitorRow.querySelector(".lbl"), "Live Monitor");
+    relabel(monitorRow.querySelector(".hint"), "Hear FX in ear");
+    const gateHead = sectionOf("gateOn").querySelector("h3");
+    gateHead.childNodes.forEach((n) => { if (n.nodeType === 3 && n.textContent.trim()) relabel(n, "Noise Cancel"); });
+    const echoHead = sectionOf("echoOn").querySelector("h3");
+    echoHead.childNodes.forEach((n) => { if (n.nodeType === 3 && n.textContent.trim()) relabel(n, "Echo / Delay"); });
+    [["echoDelay", "Delay Time"], ["echoFeedback", "Repeats"], ["echoWet", "Effect Mix"],
+     ["echoDry", "Voice (dry)"], ["revRoom", "Room Size"], ["revDecay", "Decay"],
+     ["revDamp", "Damping"], ["revMix", "Effect Mix"], ["micGain", "Mic Gain"],
+     ["gateThresh", "Threshold"], ["gateStrength", "Strength"], ["vcPitch", "Pitch"]]
+      .forEach(([id, text]) => relabel(document.querySelector('label[for="' + id + '"]'), text));
+    relabel(document.querySelector('label[for="micSelect"]'), "Input Mic");
+    relabel(document.querySelector('label[for="outSelect"]'), "Output Device");
+    relabel(document.querySelector(".library h2"), "Recordings Library");
+    /* fx subtitles like the app */
+    [["echoOn", "Rhythmic vocal repeat"], ["reverbOn", "Acoustic space & tail"],
+     ["vcOn", "Natural thick / thin voice — off by default"], ["gateOn", "Noise gate for silent gaps"]]
+      .forEach(([id, text]) => {
+        const sec = sectionOf(id);
+        if (sec && !sec.querySelector(".m-fx-sub")) {
+          const sub = el("div", "m-fx-sub m-only", text);
+          sec.insertBefore(sub, sec.querySelector(".fx-body"));
+        }
+      });
+
+    document.body.classList.add("m-active");
+    setTab("monitor");
+    setView("studio");
+    syncFxUI(); syncVcUI(); syncAllDials(); syncRecordBar(); formatTimerMobile(); decorateLibrary();
+    refreshWaveColors(); fitCanvas();
+  }
+  function deactivate() {
+    if (!active) return;
+    active = false;
+    /* Restore every moved node to its original place (reverse order) */
+    for (let i = moved.length - 1; i >= 0; i--) {
+      const { node, placeholder } = moved[i];
+      if (placeholder.parentNode) placeholder.parentNode.insertBefore(node, placeholder);
+      placeholder.remove();
+    }
+    moved.length = 0;
+    for (let i = relabeled.length - 1; i >= 0; i--) relabeled[i].el.textContent = relabeled[i].orig;
+    relabeled.length = 0;
+    document.querySelectorAll(".m-scale").forEach((n) => n.remove());
+    document.body.classList.remove("m-active", "m-view-studio", "m-view-library", "m-view-settings");
+    /* Close any drawer state the mobile settings view may have left */
+    els.drawer.classList.remove("show"); els.scrim.classList.remove("show");
+    document.querySelectorAll("header, main").forEach((n) => { if ("inert" in n) n.inert = false; });
+    els.settingsBtn.setAttribute("aria-expanded", "false");
+    if (Recorder.state === "idle") els.timer.textContent = "00:00";
+    refreshWaveColors(); fitCanvas();
+  }
+
+  /* Settings gear / close behave as view switches on mobile */
+  els.settingsBtn.addEventListener("click", (e) => {
+    if (!active) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    setView("settings");
+  }, true);
+  els.drawerClose.addEventListener("click", (e) => {
+    if (!active) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    setView("studio");
+  }, true);
+
+  if (mq.addEventListener) mq.addEventListener("change", (e) => { e.matches ? activate() : deactivate(); });
+  else if (mq.addListener) mq.addListener((e) => { e.matches ? activate() : deactivate(); });
+  if (mq.matches) activate();
 })();
     </script>
   </body>
