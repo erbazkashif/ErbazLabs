@@ -210,12 +210,12 @@
 
       /* ---------- Effects ---------- */
       .preset-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
-      .preset-chip {
+      .preset-chip, .vc-chip {
         border: 1px solid var(--line); background: var(--panel-2); color: var(--text-2);
         border-radius: 999px; padding: 8px 14px; font-weight: 700; font-size: 13px; cursor: pointer; min-height: 38px;
       }
-      .preset-chip:hover { color: var(--text); border-color: var(--text-3); }
-      .preset-chip.active { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+      .preset-chip:hover, .vc-chip:hover { color: var(--text); border-color: var(--text-3); }
+      .preset-chip.active, .vc-chip.active { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
       .fx-section { border-top: 1px solid var(--line-soft); padding: 14px 0 4px; margin-top: 14px; }
       .fx-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
       .fx-head h3 { font-size: 14.5px; font-weight: 800; margin: 0; display: flex; align-items: center; gap: 8px; }
@@ -510,6 +510,23 @@
               <div class="fx-note">This is a <strong>noise gate</strong>: it turns the level down during silent gaps (fan hum, room noise). It is not AI noise cancellation — noise that overlaps your voice is not removed.</div>
             </div>
           </div>
+
+          <!-- Voice changer (separate, opt-in: off by default) -->
+          <div class="fx-section">
+            <div class="fx-head">
+              <h3><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3"/><path d="M12 18v3"/><path d="M5.6 5.6l2.1 2.1"/><path d="M16.3 16.3l2.1 2.1"/><path d="M3 12h3"/><path d="M18 12h3"/><path d="M5.6 18.4l2.1-2.1"/><path d="M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3.2"/></svg>Voice changer</h3>
+              <label class="mini-switch"><input type="checkbox" id="vcOn" /><span class="track-ui"></span><span class="sr-only">Enable voice changer</span></label>
+            </div>
+            <div class="fx-body disabled" id="vcBody">
+              <div class="preset-row" id="vcPresetRow" role="group" aria-label="Voice changer presets"></div>
+              <div class="ctl">
+                <label for="vcPitch">Pitch</label><span class="val mono" id="vcPitchVal"></span>
+                <input type="range" id="vcPitch" min="-6" max="6" step="1" />
+                <span class="tip">Lower makes the voice thicker (moti), higher makes it thinner (bareek). The range is kept small so it stays natural.</span>
+              </div>
+              <div class="fx-note">Off by default. Turn it on only if you want your voice changed — echo, reverb and recording keep working exactly as before, and the changed voice is what gets recorded.</div>
+            </div>
+          </div>
         </section>
       </div>
 
@@ -658,6 +675,32 @@ function saveSettings() {
   try { localStorage.setItem(LS_KEY, JSON.stringify({ fx, ui: uiPrefs })); } catch (e) { /* ignore */ }
 }
 
+/* ============ Voice changer state (separate from effects) ============
+   Deliberately NOT part of fx/PRESETS: echo/reverb presets and the
+   "Reset all effect settings" button never touch it, and it never
+   touches them. It always starts OFF on page load; only the chosen
+   preset/pitch are remembered. */
+const VC_PRESETS = {
+  "Normal":      { pitch: 0,  robot: 0, hp: 20,  lp: 18000, peakFreq: 1000, peakGain: 0 },
+  "Soft Deep":   { pitch: -2, robot: 0, hp: 35,  lp: 9000,  peakFreq: 200,  peakGain: 2.5 },
+  "Deep":        { pitch: -4, robot: 0, hp: 40,  lp: 7000,  peakFreq: 180,  peakGain: 4 },
+  "Soft Bright": { pitch: 2,  robot: 0, hp: 90,  lp: 14000, peakFreq: 3000, peakGain: 1.5 },
+  "Bright":      { pitch: 4,  robot: 0, hp: 120, lp: 15000, peakFreq: 3400, peakGain: 2 }
+};
+const VC_LS_KEY = "echo-studio-voice-changer-v1";
+let vc = Object.assign({ on: false, preset: "Deep" }, VC_PRESETS["Deep"]);
+try {
+  const savedVc = JSON.parse(localStorage.getItem(VC_LS_KEY) || "null");
+  if (savedVc) vc = Object.assign(vc, savedVc, { on: false });
+  vc.pitch = clamp(vc.pitch, -6, 6); vc.robot = 0;
+} catch (e) { /* run with defaults */ }
+function saveVcSettings() {
+  try {
+    const { on, ...rest } = vc;
+    localStorage.setItem(VC_LS_KEY, JSON.stringify(rest));
+  } catch (e) { /* ignore */ }
+}
+
 /* ==================== 2. Storage (IndexedDB) ==================== */
 const Store = {
   db: null,
@@ -747,6 +790,9 @@ const Engine = {
   reverbIn: null, dampFilter: null, convolver: null, reverbGain: null,
   master: null, limiter: null, analyser: null, monitorGain: null, recordDest: null,
   irTimer: null, gateLevel: 1,
+  vcIn: null, vcOut: null, vcBypass: null, vcWet: null, vcNode: null,
+  vcHp: null, vcLp: null, vcPeak: null, vcInserted: false,
+  vcModulePromise: null, vcRestoreTimer: null,
 
   get active() { return !!this.stream; },
 
@@ -831,6 +877,163 @@ const Engine = {
     this.scheduleIR();
   },
 
+
+  /* ---------- Voice changer (separate, opt-in) ----------
+     Nothing here exists until the user turns the voice changer on:
+     the worklet is loaded lazily and the graph is only rewired then.
+     Turning it off crossfades back and then restores the exact
+     original gateGain -> dry/delay/reverb wiring, so with the voice
+     changer off the existing features behave exactly as before. */
+  async ensureVoiceChanger() {
+    if (this.vcNode) return true;
+    const ctx = this.ctx;
+    if (!ctx || !ctx.audioWorklet || typeof AudioWorkletNode === "undefined") return false;
+    if (!this.vcModulePromise) {
+      const code = `
+        class VoiceChangerProcessor extends AudioWorkletProcessor {
+          constructor() {
+            super();
+            this.pitch = 0; this.robot = 0;
+            this.ratio = 1; this.targetRatio = 1;
+            this.phase = 0; this.writePos = 0; this.robotPhase = 0;
+            this.size = 16384;
+            this.buf = [new Float32Array(this.size), new Float32Array(this.size)];
+            this.port.onmessage = (e) => {
+              const d = e.data || {};
+              if (typeof d.pitch === "number") {
+                this.pitch = Math.max(-6, Math.min(6, d.pitch));
+                this.targetRatio = Math.pow(2, this.pitch / 12);
+              }
+              if (typeof d.robot === "number") this.robot = Math.max(0, Math.min(1, d.robot));
+            };
+          }
+          read(ch, delaySamples) {
+            let pos = this.writePos - delaySamples;
+            pos = ((pos % this.size) + this.size) % this.size;
+            const i = Math.floor(pos), frac = pos - i;
+            const b = this.buf[ch];
+            return b[i] * (1 - frac) + b[(i + 1) % this.size] * frac;
+          }
+          process(inputs, outputs) {
+            const input = inputs[0], output = outputs[0];
+            if (!input || !input.length || !output.length) return true;
+            const frames = output[0].length;
+            const D = 0.09 * sampleRate;        // delay sweep range
+            const base = 0.004 * sampleRate;    // safety offset
+            const smooth = 1 - Math.exp(-1 / (0.03 * sampleRate));
+            for (let n = 0; n < frames; n++) {
+              this.ratio += (this.targetRatio - this.ratio) * smooth;
+              for (let ch = 0; ch < 2; ch++) {
+                const src = input[Math.min(ch, input.length - 1)];
+                this.buf[ch][this.writePos] = src[n] || 0;
+              }
+              let taps = null;
+              if (Math.abs(this.ratio - 1) < 0.002) {
+                taps = [base + D / 2];
+              } else {
+                this.phase = (this.phase + Math.abs(1 - this.ratio) / D) % 1;
+                taps = [0, 0.5].map((off) => {
+                  const p = (this.phase + off) % 1;
+                  const delay = this.ratio > 1 ? D * (1 - p) : D * p;
+                  const w = Math.sin(Math.PI * p);
+                  return { delay: base + delay, gain: w * w };
+                });
+              }
+              this.robotPhase += (2 * Math.PI * 45) / sampleRate;
+              const carrier = Math.sin(this.robotPhase);
+              for (let ch = 0; ch < output.length; ch++) {
+                const bch = Math.min(ch, 1);
+                let v;
+                if (typeof taps[0] === "number") {
+                  v = this.read(bch, taps[0]);
+                } else {
+                  v = this.read(bch, taps[0].delay) * taps[0].gain
+                    + this.read(bch, taps[1].delay) * taps[1].gain;
+                }
+                if (this.robot > 0) v = v * ((1 - this.robot) + this.robot * carrier * 1.5);
+                output[ch][n] = v;
+              }
+              this.writePos = (this.writePos + 1) % this.size;
+            }
+            return true;
+          }
+        }
+        registerProcessor("echo-studio-voice-changer", VoiceChangerProcessor);
+      `;
+      const url = URL.createObjectURL(new Blob([code], { type: "application/javascript" }));
+      this.vcModulePromise = ctx.audioWorklet.addModule(url)
+        .then(() => URL.revokeObjectURL(url))
+        .catch((err) => { this.vcModulePromise = null; throw err; });
+    }
+    try { await this.vcModulePromise; } catch (e) { return false; }
+    this.vcIn = ctx.createGain();
+    this.vcOut = ctx.createGain();
+    this.vcBypass = ctx.createGain(); this.vcBypass.gain.value = 1;
+    this.vcWet = ctx.createGain(); this.vcWet.gain.value = 0;
+    this.vcNode = new AudioWorkletNode(ctx, "echo-studio-voice-changer", {
+      numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2]
+    });
+    this.vcHp = ctx.createBiquadFilter(); this.vcHp.type = "highpass";
+    this.vcLp = ctx.createBiquadFilter(); this.vcLp.type = "lowpass";
+    this.vcPeak = ctx.createBiquadFilter(); this.vcPeak.type = "peaking"; this.vcPeak.Q.value = 0.9;
+    this.vcIn.connect(this.vcBypass); this.vcBypass.connect(this.vcOut);
+    this.vcIn.connect(this.vcNode);
+    this.vcNode.connect(this.vcHp); this.vcHp.connect(this.vcLp);
+    this.vcLp.connect(this.vcPeak); this.vcPeak.connect(this.vcWet);
+    this.vcWet.connect(this.vcOut);
+    this.applyVoiceChanger();
+    return true;
+  },
+  applyVoiceChanger() {
+    if (!this.ctx || !this.vcNode) return;
+    const t = this.ctx.currentTime;
+    this.vcNode.port.postMessage({ pitch: vc.pitch, robot: vc.robot });
+    this.vcHp.frequency.setTargetAtTime(vc.hp, t, 0.03);
+    this.vcLp.frequency.setTargetAtTime(vc.lp, t, 0.03);
+    this.vcPeak.frequency.setTargetAtTime(vc.peakFreq, t, 0.03);
+    this.vcPeak.gain.setTargetAtTime(vc.peakGain, t, 0.03);
+  },
+  async setVoiceChanger(on) {
+    if (!this.ctx) return true; // applied when the mic starts
+    if (on) {
+      clearTimeout(this.vcRestoreTimer);
+      if (!(await this.ensureVoiceChanger())) return false;
+      if (!this.vcInserted) {
+        try { this.gateGain.disconnect(this.dryGain); } catch (e) {}
+        try { this.gateGain.disconnect(this.delay); } catch (e) {}
+        try { this.gateGain.disconnect(this.reverbIn); } catch (e) {}
+        this.gateGain.connect(this.vcIn);
+        this.vcOut.connect(this.dryGain);
+        this.vcOut.connect(this.delay);
+        this.vcOut.connect(this.reverbIn);
+        this.vcInserted = true;
+      }
+      this.applyVoiceChanger();
+      const t = this.ctx.currentTime;
+      this.vcBypass.gain.setTargetAtTime(0, t, 0.08);
+      this.vcWet.gain.setTargetAtTime(1, t, 0.08);
+      return true;
+    }
+    if (this.vcInserted) {
+      const t = this.ctx.currentTime;
+      this.vcWet.gain.setTargetAtTime(0, t, 0.08);
+      this.vcBypass.gain.setTargetAtTime(1, t, 0.08);
+      clearTimeout(this.vcRestoreTimer);
+      this.vcRestoreTimer = setTimeout(() => {
+        if (vc.on || !this.vcInserted) return;
+        try { this.gateGain.disconnect(this.vcIn); } catch (e) {}
+        try { this.vcOut.disconnect(this.dryGain); } catch (e) {}
+        try { this.vcOut.disconnect(this.delay); } catch (e) {}
+        try { this.vcOut.disconnect(this.reverbIn); } catch (e) {}
+        this.gateGain.connect(this.dryGain);
+        this.gateGain.connect(this.delay);
+        this.gateGain.connect(this.reverbIn);
+        this.vcInserted = false;
+      }, 450);
+    }
+    return true;
+  },
+
   setMonitoring(on) {
     if (!this.ctx) return;
     this.monitorGain.gain.setTargetAtTime(on ? 1 : 0, this.ctx.currentTime, 0.05);
@@ -855,6 +1058,7 @@ const Engine = {
     this.source = this.ctx.createMediaStreamSource(this.stream);
     this.source.connect(this.inputGain);
     this.applyFx();
+    if (vc.on && !(await this.setVoiceChanger(true))) vc.on = false;
     this.setMonitoring(uiPrefs.monitoring);
     return this.stream;
   },
@@ -1053,6 +1257,7 @@ async function startMic() {
     els.micLabel.textContent = "Stop Mic";
     els.micBtn.classList.add("active");
     els.waveIdle.style.display = "none";
+    syncVcUI();
     refreshStatus();
     refreshDevices();
     toast("Microphone is live. Effects are applied in real time.");
@@ -1163,6 +1368,48 @@ TOGGLES.forEach((t) => {
     els.presetRow.appendChild(b);
   });
 })();
+
+
+/* ---------- voice changer wiring (separate from effects) ---------- */
+function syncVcUI() {
+  $("vcOn").checked = !!vc.on;
+  $("vcBody").classList.toggle("disabled", !vc.on);
+  $("vcPitch").value = vc.pitch;
+  $("vcPitchVal").textContent = (vc.pitch > 0 ? "+" : "") + vc.pitch + " semitones";
+  document.querySelectorAll(".vc-chip").forEach((c) => c.classList.toggle("active", c.dataset.vcpreset === vc.preset));
+}
+(function buildVcPresets() {
+  Object.keys(VC_PRESETS).concat(["Custom"]).forEach((name) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "vc-chip"; b.dataset.vcpreset = name; b.textContent = name;
+    b.addEventListener("click", () => {
+      if (name === "Custom") return;
+      vc = Object.assign(vc, VC_PRESETS[name], { preset: name });
+      syncVcUI(); Engine.applyVoiceChanger(); saveVcSettings();
+    });
+    $("vcPresetRow").appendChild(b);
+  });
+})();
+$("vcOn").addEventListener("change", async () => {
+  vc.on = $("vcOn").checked;
+  syncVcUI();
+  if (!Engine.ctx) {
+    toast(vc.on ? "Voice changer on — it will apply when the microphone starts." : "Voice changer off.");
+    return;
+  }
+  const ok = await Engine.setVoiceChanger(vc.on);
+  if (!ok) {
+    vc.on = false; syncVcUI();
+    toast("Voice changer is not supported in this browser — everything else works as before.", true);
+    return;
+  }
+  toast(vc.on ? "Voice changer on. Echo and reverb still apply on top." : "Voice changer off — back to your normal voice.");
+});
+$("vcPitch").addEventListener("input", () => {
+  vc.pitch = Number($("vcPitch").value);
+  vc.preset = "Custom";
+  syncVcUI(); Engine.applyVoiceChanger(); saveVcSettings();
+});
 
 /* ---------- render loop: waveform, meter, gate ---------- */
 const waveCtx = els.wave.getContext("2d");
@@ -1418,6 +1665,7 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeDrawe
   document.documentElement.setAttribute("data-theme", uiPrefs.theme || "dark");
   applyTheme();
   syncFxUI();
+  syncVcUI();
   els.monitorDefault.checked = !!uiPrefs.monitorDefault;
   setMonitoring(!!uiPrefs.monitorDefault, true);
   if (!("MediaRecorder" in window)) {
