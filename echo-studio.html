@@ -4,13 +4,29 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark light" />
-    <link rel="icon" href="data:," />
+    <meta name="description" content="Echo Studio — record your voice in the browser with live echo, reverb, noise gate and an optional natural voice changer. Everything is processed and stored locally on your device." />
+    <meta property="og:title" content="Echo Studio" />
+    <meta property="og:description" content="Voice recorder with live echo &amp; reverb. Processed and stored locally on your device — nothing is uploaded." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://erbazlabs.site/echo-studio.html" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Echo Studio" />
+    <meta name="twitter:description" content="Voice recorder with live echo &amp; reverb, processed locally in your browser." />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b0e0d" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#eef1ef" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0e0d'/%3E%3Cg stroke='%232fbf9b' stroke-width='5' stroke-linecap='round'%3E%3Cpath d='M14 26v12'/%3E%3Cpath d='M25 18v28'/%3E%3Cpath d='M36 12v40'/%3E%3Cpath d='M47 22v20'/%3E%3C/g%3E%3C/svg%3E" />
     <title>Echo Studio</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
+    <script>
+      /* Apply the saved theme before first paint (no dark flash for light-theme users). */
+      try {
+        var savedSettings = JSON.parse(localStorage.getItem("echo-studio-settings-v1") || "null");
+        if (savedSettings && savedSettings.ui && savedSettings.ui.theme === "light") {
+          document.documentElement.setAttribute("data-theme", "light");
+        }
+      } catch (e) { /* storage unavailable — keep default dark */ }
+    </script>
     <style>
-      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 44px; }
 
       :root {
         --bg: #0b0e0d;
@@ -21,7 +37,7 @@
         --line-soft: #1e2622;
         --text: #e8efec;
         --text-2: #a7b5ae;
-        --text-3: #6f7f77;
+        --text-3: #93a79d;
         --accent: #2fbf9b;
         --accent-strong: #25a37f;
         --accent-dim: rgba(47, 191, 155, 0.14);
@@ -41,9 +57,9 @@
         --line-soft: #e0e7e3;
         --text: #14201b;
         --text-2: #4c5d55;
-        --text-3: #7d8d85;
-        --accent: #0d9d78;
-        --accent-strong: #0b8566;
+        --text-3: #4f6357;
+        --accent: #0a7052;
+        --accent-strong: #085c43;
         --accent-dim: rgba(13, 157, 120, 0.12);
         --track: #dde5e1;
         --shadow: 0 18px 44px rgba(20, 40, 32, 0.14);
@@ -55,12 +71,12 @@
         margin: 0;
         background: var(--bg);
         color: var(--text);
-        font-family: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
         font-size: 15px;
         line-height: 1.5;
         min-height: 100vh;
       }
-      .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+      .mono { font-family: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace; font-variant-numeric: tabular-nums; }
 
       /* ---------- Header ---------- */
       header {
@@ -70,7 +86,7 @@
         border-bottom: 1px solid var(--line-soft);
       }
       .header-in {
-        max-width: 1120px; margin: 0 auto; padding: 12px 16px;
+        max-width: 1240px; margin: 0 auto; padding: 12px 16px;
         display: flex; align-items: center; gap: 12px;
       }
       .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -95,19 +111,20 @@
       .status-pill.rec { color: var(--text); }
       @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.45; } }
       .icon-btn {
-        width: 40px; height: 40px; flex: none; border-radius: 10px;
+        width: 44px; height: 44px; flex: none; border-radius: 10px;
         border: 1px solid var(--line); background: var(--panel); color: var(--text-2);
         display: grid; place-items: center; cursor: pointer;
       }
       .icon-btn:hover { color: var(--text); border-color: var(--text-3); }
       .icon-btn:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-      main { max-width: 1120px; margin: 0 auto; padding: 18px 16px 40px; }
+      main { max-width: 1240px; margin: 0 auto; padding: 18px 16px 40px; }
 
       /* ---------- Layout ---------- */
       .studio-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
       @media (min-width: 920px) {
         .studio-grid { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: start; }
+        .recorder-panel { position: sticky; top: 84px; }
       }
       .panel {
         background: var(--panel); border: 1px solid var(--line-soft);
@@ -138,9 +155,9 @@
       .clip-dot.hot i { background: var(--red); box-shadow: 0 0 0 4px var(--red-dim); }
       .meter { height: 10px; border-radius: 6px; background: var(--track); overflow: hidden; }
       .meter-fill {
-        height: 100%; width: 0%;
+        height: 100%; width: 100%; transform: scaleX(0); transform-origin: left center;
         background: linear-gradient(90deg, var(--accent) 55%, var(--amber) 78%, var(--red) 96%);
-        border-radius: 6px; transition: width 60ms linear;
+        border-radius: 6px; transition: transform 60ms linear;
       }
       .transport { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 20px; flex-wrap: wrap; }
       .rec-btn {
@@ -170,7 +187,7 @@
       .btn {
         border: 1px solid var(--line); background: var(--panel-2); color: var(--text);
         border-radius: 10px; padding: 9px 14px; font-weight: 700; font-size: 13.5px;
-        cursor: pointer; display: inline-flex; align-items: center; gap: 8px; min-height: 40px;
+        cursor: pointer; display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
       }
       .btn:hover { border-color: var(--text-3); }
       .btn.primary { background: var(--accent); border-color: var(--accent); color: #06231b; }
@@ -184,10 +201,10 @@
       .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0 2px; }
       .switch-row .lbl { font-weight: 700; font-size: 14px; }
       .switch-row .hint { font-size: 12px; color: var(--text-3); margin-top: 2px; }
-      .switch { position: relative; width: 50px; height: 30px; flex: none; display: inline-block; }
+      .switch { position: relative; width: 56px; height: 44px; flex: none; display: inline-block; cursor: pointer; }
       .switch input {
         -webkit-appearance: none; appearance: none;
-        position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer;
+        position: absolute; left: 3px; right: 3px; top: 7px; height: 30px; margin: 0; cursor: pointer;
         border-radius: 999px; background: var(--track); border: none;
         transition: background 150ms ease;
       }
@@ -199,7 +216,6 @@
       .switch input:checked { background: var(--accent); }
       .switch input:checked::after { transform: translateX(20px); }
       .switch input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-      .switch .track-ui { display: none; }
       .warn {
         display: none; margin-top: 10px; padding: 10px 12px; border-radius: 10px;
         background: rgba(232, 163, 61, 0.12); border: 1px solid rgba(232, 163, 61, 0.4);
@@ -210,33 +226,42 @@
 
       /* ---------- Effects ---------- */
       .preset-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
-      .preset-chip, .vc-chip {
+      .preset-chip, .vc-chip, .chip-indicator {
         border: 1px solid var(--line); background: var(--panel-2); color: var(--text-2);
-        border-radius: 999px; padding: 8px 14px; font-weight: 700; font-size: 13px; cursor: pointer; min-height: 38px;
+        border-radius: 999px; padding: 8px 14px; font-weight: 700; font-size: 13px; min-height: 44px;
+        display: inline-flex; align-items: center;
       }
+      .preset-chip, .vc-chip { cursor: pointer; }
+      .chip-indicator { cursor: default; border-style: dashed; }
       .preset-chip:hover, .vc-chip:hover { color: var(--text); border-color: var(--text-3); }
-      .preset-chip.active, .vc-chip.active { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+      .preset-chip.active, .vc-chip.active, .chip-indicator.active { background: var(--accent); border-color: var(--accent); color: #06231b; }
+      [data-theme="light"] .preset-chip.active, [data-theme="light"] .vc-chip.active, [data-theme="light"] .chip-indicator.active { color: #ffffff; }
       .fx-section { border-top: 1px solid var(--line-soft); padding: 14px 0 4px; margin-top: 14px; }
       .fx-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
       .fx-head h3 { font-size: 14.5px; font-weight: 800; margin: 0; display: flex; align-items: center; gap: 8px; }
       .fx-head h3 svg { color: var(--accent); }
-      .mini-switch { position: relative; width: 42px; height: 25px; flex: none; display: inline-block; }
+      .mini-switch { position: relative; width: 50px; height: 44px; flex: none; display: inline-block; cursor: pointer; }
       .mini-switch input {
         -webkit-appearance: none; appearance: none;
-        position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer;
+        position: absolute; left: 4px; right: 4px; top: 9px; height: 26px; margin: 0; cursor: pointer;
         border-radius: 999px; background: var(--track); border: none;
         transition: background 150ms ease;
       }
-      .mini-switch input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 19px; height: 19px; border-radius: 50%; background: #fff; transition: transform 150ms ease; box-shadow: 0 1px 4px rgba(0,0,0,0.3); }
+      .mini-switch input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform 150ms ease; box-shadow: 0 1px 4px rgba(0,0,0,0.3); }
       .mini-switch input:checked { background: var(--accent); }
-      .mini-switch input:checked::after { transform: translateX(17px); }
+      .mini-switch input:checked::after { transform: translateX(16px); }
       .mini-switch input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-      .mini-switch .track-ui { display: none; }
-      .fx-body.disabled { opacity: 0.38; pointer-events: none; }
+            .fx-body.disabled { opacity: 0.85; pointer-events: none; }
+      .fx-body.disabled label, .fx-body.disabled .tip, .fx-body.disabled .fx-note { color: var(--text-2); }
+      .fx-body.disabled .preset-chip, .fx-body.disabled .vc-chip, .fx-body.disabled .chip-indicator { color: var(--text-2); }
+      .fx-body.disabled .vc-chip.active, .fx-body.disabled .chip-indicator.active { color: #06231b; }
+      [data-theme="light"] .fx-body.disabled .vc-chip.active, [data-theme="light"] .fx-body.disabled .chip-indicator.active { color: #ffffff; }
       .ctl { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 12px; padding: 7px 0; }
       .ctl label { font-size: 13.5px; font-weight: 600; color: var(--text-2); }
       .ctl .val { font-size: 13px; font-weight: 700; color: var(--text); min-width: 64px; text-align: right; }
-      .ctl input[type="range"] { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); height: 28px; cursor: pointer; margin: 0; }
+            .ctl input[type="range"] { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); height: 44px; cursor: pointer; margin: 0; }
+      .ctl input[type="range"]::-webkit-slider-thumb { width: 26px; height: 26px; }
+      .ctl input[type="range"]::-moz-range-thumb { width: 24px; height: 24px; }
       .ctl .tip { grid-column: 1 / -1; font-size: 11.5px; color: var(--text-3); margin-top: -2px; }
       .fx-note { font-size: 12px; color: var(--text-3); background: var(--bg-2); border: 1px solid var(--line-soft); border-radius: 10px; padding: 9px 11px; margin-top: 8px; }
 
@@ -263,7 +288,7 @@
       .rec-actions { display: flex; gap: 6px; flex: none; flex-wrap: wrap; justify-content: flex-end; }
       .mini-btn {
         border: 1px solid var(--line); background: var(--panel); color: var(--text-2);
-        border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer; min-height: 36px;
+        border-radius: 8px; padding: 6px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer; min-height: 44px;
         display: inline-flex; align-items: center; gap: 5px;
       }
       .mini-btn:hover { color: var(--text); border-color: var(--text-3); }
@@ -272,7 +297,7 @@
       .rename-row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
       .rename-row input {
         flex: 1; min-width: 140px; background: var(--bg-2); border: 1px solid var(--line);
-        border-radius: 8px; color: var(--text); padding: 8px 10px; font: inherit; font-size: 13.5px; min-height: 38px;
+        border-radius: 8px; color: var(--text); padding: 8px 10px; font: inherit; font-size: 16px; min-height: 44px;
       }
       .empty-state { text-align: center; color: var(--text-3); padding: 26px 12px; font-size: 13.5px; font-weight: 600; }
       .prog { height: 4px; background: var(--track); border-radius: 3px; overflow: hidden; margin-top: 8px; display: none; }
@@ -306,30 +331,41 @@
       .field label { display: block; font-size: 12.5px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-2); margin-bottom: 7px; }
       .field select {
         width: 100%; background: var(--bg-2); color: var(--text); border: 1px solid var(--line);
-        border-radius: 10px; padding: 10px; font: inherit; font-size: 14px; min-height: 42px;
+        border-radius: 10px; padding: 10px; font: inherit; font-size: 16px; min-height: 44px;
       }
       .field .note { font-size: 12px; color: var(--text-3); margin-top: 6px; }
       .seg { display: flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
-      .seg button { flex: 1; background: var(--panel-2); color: var(--text-2); border: none; padding: 10px; font-weight: 700; cursor: pointer; min-height: 42px; font-size: 14px; }
-      .seg button.active { background: var(--accent-dim); color: var(--accent); }
+      .seg button { flex: 1; background: var(--panel-2); color: var(--text-2); border: none; padding: 10px; font-weight: 700; cursor: pointer; min-height: 44px; font-size: 14px; }
+      .seg button.active { background: var(--accent); color: #06231b; }
+      [data-theme="light"] .seg button.active { color: #ffffff; }
       .drawer .btn { width: 100%; justify-content: center; margin-top: 12px; }
 
       /* ---------- Toast ---------- */
-      #toasts { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 80; display: flex; flex-direction: column; gap: 8px; align-items: center; width: min(440px, 92vw); }
+      #toasts { pointer-events: none; position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 80; display: flex; flex-direction: column; gap: 8px; align-items: center; width: min(440px, 92vw); }
       .toast {
         background: var(--panel-2); color: var(--text); border: 1px solid var(--line);
         border-radius: 10px; padding: 11px 16px; font-size: 13.5px; font-weight: 600;
-        box-shadow: var(--shadow); text-align: center; width: 100%;
+        box-shadow: var(--shadow); text-align: center; width: 100%; pointer-events: none;
         animation: toast-in 200ms ease;
       }
       .toast.error { border-color: var(--red); }
       @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
+      #takeDownload { display: none; margin-top: 12px; width: 100%; justify-content: center; }
+      #takeDownload.show { display: inline-flex; }
       .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
       @media (max-width: 600px) {
         .brand small { display: none; }
         .brand h1 { font-size: 16px; }
         .status-pill { padding: 6px 10px; font-size: 12px; }
+      }
+      @media (max-width: 430px) {
+        .header-in { padding: 10px 12px; gap: 8px; }
+        .brand { overflow: hidden; }
+        .brand h1 { font-size: 15px; overflow: hidden; text-overflow: ellipsis; }
+        .brand-mark { width: 32px; height: 32px; }
+        .status-pill { padding: 8px; }
+        #statusText { display: none; }
       }
       @media (prefers-reduced-motion: reduce) {
         * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
@@ -347,7 +383,7 @@
         </div>
         <div class="header-spacer"></div>
         <span class="status-pill" id="statusPill" role="status"><span class="status-dot"></span><span id="statusText">Ready</span></span>
-        <button class="icon-btn" id="settingsBtn" aria-label="Open settings">
+        <button class="icon-btn" id="settingsBtn" aria-label="Open settings" aria-expanded="false" aria-controls="drawer">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         </button>
       </div>
@@ -356,12 +392,12 @@
     <main>
       <div class="studio-grid">
         <!-- ============ RECORDER ============ -->
-        <section class="panel" aria-label="Recorder">
+        <section class="panel recorder-panel" aria-label="Recorder">
           <h2>Recorder</h2>
-          <p class="sub">Your voice is processed live — echo, reverb and all — and the recording captures the processed sound.</p>
+          <p class="sub">Your voice is processed live — echo, reverb and all — and the recording captures the processed sound. Takes up to 10 minutes save as WAV; longer takes stay in a compact format so the phone does not run out of memory.</p>
 
           <div class="wave-wrap">
-            <canvas id="wave" width="640" height="132" aria-label="Live audio waveform"></canvas>
+            <canvas id="wave" width="640" height="132" role="img" aria-label="Live audio waveform"></canvas>
             <div class="wave-idle-note" id="waveIdle">Start the microphone to see your live waveform</div>
           </div>
 
@@ -378,7 +414,7 @@
               <span>Input level</span>
               <span class="clip-dot" id="clipDot"><i></i>Clip</span>
             </div>
-            <div class="meter" role="meter" aria-label="Input level"><div class="meter-fill" id="meterFill"></div></div>
+            <div class="meter" id="meter" role="meter" aria-label="Input level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="meter-fill" id="meterFill"></div></div>
           </div>
 
           <div class="transport">
@@ -386,7 +422,7 @@
               <svg id="pauseIcon" width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
               <span id="pauseLabel">Pause</span>
             </button>
-            <button class="rec-btn" id="recBtn" aria-label="Start or stop recording">
+            <button class="rec-btn" id="recBtn" aria-label="Start recording">
               <span class="rec-circle"></span><span class="rec-square"></span>
             </button>
             <button class="side-btn" id="micBtn" aria-label="Start or stop microphone">
@@ -400,6 +436,7 @@
             <span style="min-width:52px;">Mic</span>
           </div>
 
+          <a class="btn primary" id="takeDownload" href="#" download>Download this take</a>
           <div class="switch-row" style="border-top:1px solid var(--line-soft); margin-top:16px;">
             <div>
               <div class="lbl">Live monitoring</div>
@@ -407,7 +444,7 @@
             </div>
             <label class="switch">
               <input type="checkbox" id="monitorToggle" />
-              <span class="track-ui"></span>
+              
               <span class="sr-only">Live monitoring</span>
             </label>
           </div>
@@ -425,7 +462,7 @@
           <div class="fx-section">
             <div class="fx-head">
               <h3><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 2.5a8 8 0 0 1 0 19"/><path d="M12.5 5.5a4.5 4.5 0 0 1 0 13"/><circle cx="8" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg>Echo / Delay</h3>
-              <label class="mini-switch"><input type="checkbox" id="echoOn" checked /><span class="track-ui"></span><span class="sr-only">Enable echo</span></label>
+              <label class="mini-switch"><input type="checkbox" id="echoOn" checked /><span class="sr-only">Enable echo</span></label>
             </div>
             <div class="fx-body" id="echoBody">
               <div class="ctl">
@@ -453,7 +490,7 @@
           <div class="fx-section">
             <div class="fx-head">
               <h3><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M7 21v-8"/><path d="M12 21V8"/><path d="M17 21v-8"/></svg>Reverb</h3>
-              <label class="mini-switch"><input type="checkbox" id="reverbOn" checked /><span class="track-ui"></span><span class="sr-only">Enable reverb</span></label>
+              <label class="mini-switch"><input type="checkbox" id="reverbOn" checked /><span class="sr-only">Enable reverb</span></label>
             </div>
             <div class="fx-body" id="reverbBody">
               <div class="ctl">
@@ -486,7 +523,7 @@
             <div class="ctl">
               <label for="micGain">Gain</label><span class="val mono" id="micGainVal"></span>
               <input type="range" id="micGain" min="0" max="200" step="1" />
-              <span class="tip">Boosts a quiet microphone. A built-in limiter guards against harsh clipping.</span>
+              <span class="tip">Boosts a quiet microphone. A built-in compressor helps control loud peaks, but very loud input can still clip — watch the Clip indicator.</span>
             </div>
           </div>
 
@@ -494,7 +531,7 @@
           <div class="fx-section">
             <div class="fx-head">
               <h3><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12h4l2.5-6 3 12 3-9 2 3H22"/></svg>Noise control</h3>
-              <label class="mini-switch"><input type="checkbox" id="gateOn" checked /><span class="track-ui"></span><span class="sr-only">Enable noise gate</span></label>
+              <label class="mini-switch"><input type="checkbox" id="gateOn" checked /><span class="sr-only">Enable noise gate</span></label>
             </div>
             <div class="fx-body" id="gateBody">
               <div class="ctl">
@@ -515,7 +552,7 @@
           <div class="fx-section">
             <div class="fx-head">
               <h3><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3"/><path d="M12 18v3"/><path d="M5.6 5.6l2.1 2.1"/><path d="M16.3 16.3l2.1 2.1"/><path d="M3 12h3"/><path d="M18 12h3"/><path d="M5.6 18.4l2.1-2.1"/><path d="M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3.2"/></svg>Voice changer</h3>
-              <label class="mini-switch"><input type="checkbox" id="vcOn" /><span class="track-ui"></span><span class="sr-only">Enable voice changer</span></label>
+              <label class="mini-switch"><input type="checkbox" id="vcOn" /><span class="sr-only">Enable voice changer</span></label>
             </div>
             <div class="fx-body disabled" id="vcBody">
               <div class="preset-row" id="vcPresetRow" role="group" aria-label="Voice changer presets"></div>
@@ -524,7 +561,7 @@
                 <input type="range" id="vcPitch" min="-6" max="6" step="1" />
                 <span class="tip">Lower makes the voice thicker (moti), higher makes it thinner (bareek). The range is kept small so it stays natural.</span>
               </div>
-              <div class="fx-note">Off by default. Turn it on only if you want your voice changed — echo, reverb and recording keep working exactly as before, and the changed voice is what gets recorded.</div>
+              <div class="fx-note">Off by default. Turn it on only if you want your voice changed — echo, reverb and recording keep working exactly as before, and the changed voice is what gets recorded. It adds a small delay (about 50 ms), which is normal for live pitch change.</div>
             </div>
           </div>
         </section>
@@ -535,7 +572,7 @@
         <div class="lib-head">
           <div>
             <h2>Recording library</h2>
-            <p class="sub" style="margin-bottom:0;">Saved on this device only. Recordings stay here after a refresh.</p>
+            <p class="sub" style="margin-bottom:0;">Saved in this browser on this device only. Recordings stay here after a refresh — download important takes to keep a permanent copy.</p>
           </div>
           <div>
             <div class="storage-line" id="storageLine">Storage: —</div>
@@ -553,9 +590,9 @@
 
     <!-- ============ SETTINGS ============ -->
     <div class="scrim" id="scrim"></div>
-    <aside class="drawer" id="drawer" aria-label="Settings">
+    <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
       <div class="drawer-head">
-        <h2>Settings</h2>
+        <h2 id="drawerTitle">Settings</h2>
         <button class="icon-btn" id="drawerClose" aria-label="Close settings">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
@@ -576,8 +613,8 @@
       <div class="field">
         <label>Theme</label>
         <div class="seg" role="group" aria-label="Theme">
-          <button id="themeDark" type="button">Dark</button>
-          <button id="themeLight" type="button">Light</button>
+          <button id="themeDark" type="button" aria-pressed="true">Dark</button>
+          <button id="themeLight" type="button" aria-pressed="false">Light</button>
         </div>
       </div>
 
@@ -587,7 +624,7 @@
             <div class="lbl" style="font-size:14px;">Live monitoring by default</div>
             <div class="hint">Turn monitoring on automatically when the mic starts.</div>
           </div>
-          <label class="switch"><input type="checkbox" id="monitorDefault" /><span class="track-ui"></span><span class="sr-only">Live monitoring by default</span></label>
+          <label class="switch"><input type="checkbox" id="monitorDefault" /><span class="sr-only">Live monitoring by default</span></label>
         </div>
       </div>
 
@@ -598,7 +635,7 @@
 
       <div class="field">
         <label>Recording library</label>
-        <button class="btn danger" id="clearLibBtn" type="button">Clear recording library</button>
+        <button class="btn danger" id="clearLibBtn" type="button" disabled>Clear recording library</button>
         <div class="note" id="clearNote">Deletes every saved recording from this device. This cannot be undone.</div>
       </div>
     </aside>
@@ -624,14 +661,17 @@ const $ = (id) => document.getElementById(id);
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 function fmtTime(sec) {
   sec = Math.max(0, Math.floor(sec || 0));
-  const m = Math.floor(sec / 60), s = sec % 60;
-  return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+  const mm = String(m).padStart(2, "0"), ss = String(s).padStart(2, "0");
+  return h > 0 ? h + ":" + mm + ":" + ss : mm + ":" + ss;
 }
 function fmtSize(bytes) {
   if (!bytes && bytes !== 0) return "—";
+  const trim = (v) => v.replace(/\.0$/, "");
   if (bytes < 1024) return bytes + " B";
-  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
-  return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+  if (bytes < 1024 * 1024) return trim((bytes / 1024).toFixed(1)) + " KB";
+  if (bytes < 1024 * 1024 * 1024) return trim((bytes / (1024 * 1024)).toFixed(1)) + " MB";
+  return trim((bytes / (1024 * 1024 * 1024)).toFixed(1)) + " GB";
 }
 function fmtDate(ts) {
   const d = new Date(ts);
@@ -640,11 +680,15 @@ function fmtDate(ts) {
 }
 function toast(msg, isError) {
   const box = $("toasts");
+  /* De-duplicate: an identical toast already on screen is refreshed, not stacked. */
+  box.querySelectorAll(".toast").forEach((t) => { if (t.textContent === msg) t.remove(); });
+  while (box.children.length >= 3) box.firstChild.remove();
   const el = document.createElement("div");
   el.className = "toast" + (isError ? " error" : "");
+  if (isError) el.setAttribute("role", "alert");
   el.textContent = msg;
   box.appendChild(el);
-  setTimeout(() => { el.style.opacity = "0"; el.style.transition = "opacity 250ms"; setTimeout(() => el.remove(), 260); }, 3600);
+  setTimeout(() => { el.style.opacity = "0"; el.style.transition = "opacity 250ms"; setTimeout(() => el.remove(), 260); }, isError ? 8000 : 3600);
 }
 
 /* ==================== 1. Effects state & presets ==================== */
@@ -661,38 +705,78 @@ const PRESETS = {
   "Naat Studio":  { echoOn: true,  echoDelay: 300, echoFeedback: 35, echoWet: 35, echoDry: 100, reverbOn: true,  revRoom: 55, revDecay: 55, revDamp: 40, revMix: 30, micGain: 110, gateOn: true,  gateThresh: -45, gateStrength: 70 },
   "Hall Reverb":  { echoOn: false, echoDelay: 300, echoFeedback: 30, echoWet: 0,  echoDry: 100, reverbOn: true,  revRoom: 90, revDecay: 78, revDamp: 28, revMix: 50, micGain: 100, gateOn: true,  gateThresh: -46, gateStrength: 65 }
 };
+const FX_RANGES = {
+  echoDelay: [0, 1000], echoFeedback: [0, 90], echoWet: [0, 100], echoDry: [0, 100],
+  revRoom: [0, 100], revDecay: [0, 100], revDamp: [0, 100], revMix: [0, 100],
+  micGain: [0, 200], gateThresh: [-60, -15], gateStrength: [0, 100]
+};
+const FX_TOGGLES = ["echoOn", "reverbOn", "gateOn"];
+/* Clamp/validate persisted settings so corrupt or legacy storage can never
+   push feedback past the safe range or feed NaN into a filter. */
+function sanitizeFx(savedFx) {
+  const out = Object.assign({}, DEFAULTS);
+  if (!savedFx || typeof savedFx !== "object") return out;
+  for (const key of Object.keys(FX_RANGES)) {
+    const v = Number(savedFx[key]);
+    if (Number.isFinite(v)) out[key] = clamp(v, FX_RANGES[key][0], FX_RANGES[key][1]);
+  }
+  for (const key of FX_TOGGLES) if (typeof savedFx[key] === "boolean") out[key] = savedFx[key];
+  return out;
+}
+function sanitizeUi(savedUi) {
+  const out = { preset: "Naat Studio", theme: "dark", monitorDefault: false, monitoring: false, micId: "", outId: "" };
+  if (!savedUi || typeof savedUi !== "object") return out;
+  if (typeof savedUi.preset === "string" && (PRESETS[savedUi.preset] || savedUi.preset === "Custom")) out.preset = savedUi.preset;
+  if (savedUi.theme === "light" || savedUi.theme === "dark") out.theme = savedUi.theme;
+  out.monitorDefault = savedUi.monitorDefault === true;
+  out.monitoring = savedUi.monitoring === true;
+  if (typeof savedUi.micId === "string") out.micId = savedUi.micId;
+  if (typeof savedUi.outId === "string") out.outId = savedUi.outId;
+  return out;
+}
 const LS_KEY = "echo-studio-settings-v1";
 let fx = Object.assign({}, DEFAULTS);
-let uiPrefs = { preset: "Naat Studio", theme: "dark", monitorDefault: false, monitoring: false, micId: "", outId: "" };
+let uiPrefs = sanitizeUi(null);
 try {
   const saved = JSON.parse(localStorage.getItem(LS_KEY) || "null");
-  if (saved) {
-    if (saved.fx) fx = Object.assign({}, DEFAULTS, saved.fx);
-    if (saved.ui) uiPrefs = Object.assign(uiPrefs, saved.ui);
-  }
+  if (saved) { fx = sanitizeFx(saved.fx); uiPrefs = sanitizeUi(saved.ui); }
 } catch (e) { /* storage unavailable — run with defaults */ }
 function saveSettings() {
   try { localStorage.setItem(LS_KEY, JSON.stringify({ fx, ui: uiPrefs })); } catch (e) { /* ignore */ }
 }
 
 /* ============ Voice changer state (separate from effects) ============
-   Deliberately NOT part of fx/PRESETS: echo/reverb presets and the
-   "Reset all effect settings" button never touch it, and it never
-   touches them. It always starts OFF on page load; only the chosen
-   preset/pitch are remembered. */
+   Deliberately NOT part of fx/PRESETS: echo/reverb presets never touch
+   it, and it never touches them. ("Reset all effect settings" resets its
+   pitch/preset to the Deep default but never switches it on or off.)
+   It always starts OFF on page load; only the chosen preset/pitch are
+   remembered. */
 const VC_PRESETS = {
-  "Normal":      { pitch: 0,  robot: 0, hp: 20,  lp: 18000, peakFreq: 1000, peakGain: 0 },
-  "Soft Deep":   { pitch: -2, robot: 0, hp: 35,  lp: 9000,  peakFreq: 200,  peakGain: 2.5 },
-  "Deep":        { pitch: -4, robot: 0, hp: 40,  lp: 7000,  peakFreq: 180,  peakGain: 4 },
-  "Soft Bright": { pitch: 2,  robot: 0, hp: 90,  lp: 14000, peakFreq: 3000, peakGain: 1.5 },
-  "Bright":      { pitch: 4,  robot: 0, hp: 120, lp: 15000, peakFreq: 3400, peakGain: 2 }
+  "Normal":      { pitch: 0,  hp: 20,  lp: 18000, peakFreq: 1000, peakGain: 0 },
+  "Soft Deep":   { pitch: -2, hp: 35,  lp: 9000,  peakFreq: 200,  peakGain: 2.5 },
+  "Deep":        { pitch: -4, hp: 40,  lp: 7000,  peakFreq: 180,  peakGain: 4 },
+  "Soft Bright": { pitch: 2,  hp: 90,  lp: 14000, peakFreq: 3000, peakGain: 1.5 },
+  "Bright":      { pitch: 4,  hp: 120, lp: 15000, peakFreq: 3400, peakGain: 2 }
 };
+const VC_DEFAULT_PRESET = "Deep";
+/* Natural thick/thin only: pitch is always clamped to ±6 semitones. */
+function sanitizeVc(savedVc) {
+  const out = Object.assign({ on: false, preset: VC_DEFAULT_PRESET }, VC_PRESETS[VC_DEFAULT_PRESET]);
+  if (savedVc && typeof savedVc === "object") {
+    const ranges = { pitch: [-6, 6], hp: [10, 400], lp: [1000, 20000], peakFreq: [50, 12000], peakGain: [-12, 12] };
+    for (const key of Object.keys(ranges)) {
+      const v = Number(savedVc[key]);
+      if (Number.isFinite(v)) out[key] = clamp(v, ranges[key][0], ranges[key][1]);
+    }
+    if (typeof savedVc.preset === "string" && (VC_PRESETS[savedVc.preset] || savedVc.preset === "Custom")) out.preset = savedVc.preset;
+  }
+  out.on = false; /* always starts OFF on page load */
+  return out;
+}
 const VC_LS_KEY = "echo-studio-voice-changer-v1";
-let vc = Object.assign({ on: false, preset: "Deep" }, VC_PRESETS["Deep"]);
+let vc = sanitizeVc(null);
 try {
-  const savedVc = JSON.parse(localStorage.getItem(VC_LS_KEY) || "null");
-  if (savedVc) vc = Object.assign(vc, savedVc, { on: false });
-  vc.pitch = clamp(vc.pitch, -6, 6); vc.robot = 0;
+  vc = sanitizeVc(JSON.parse(localStorage.getItem(VC_LS_KEY) || "null"));
 } catch (e) { /* run with defaults */ }
 function saveVcSettings() {
   try {
@@ -702,67 +786,148 @@ function saveVcSettings() {
 }
 
 /* ==================== 2. Storage (IndexedDB) ==================== */
+/* v2 layout: recording metadata and audio blobs live in separate stores,
+   so listing the library never loads every recording into memory.
+   Legacy v1 records (single "recordings" store with inline blobs) are
+   migrated on first open; existing recordings keep listing/playing. */
 const Store = {
-  db: null,
+  db: null, ready: false,
   open() {
     return new Promise((resolve, reject) => {
       if (!("indexedDB" in window)) { reject(new Error("IndexedDB is not supported in this browser.")); return; }
-      const req = indexedDB.open("echo-studio", 1);
+      const req = indexedDB.open("echo-studio", 2);
       req.onupgradeneeded = () => {
         const db = req.result;
         if (!db.objectStoreNames.contains("recordings")) {
           db.createObjectStore("recordings", { keyPath: "id", autoIncrement: true });
         }
+        if (!db.objectStoreNames.contains("recordingMeta")) {
+          db.createObjectStore("recordingMeta", { keyPath: "id", autoIncrement: true });
+        }
+        if (!db.objectStoreNames.contains("recordingBlobs")) {
+          db.createObjectStore("recordingBlobs", { keyPath: "id" });
+        }
       };
-      req.onsuccess = () => { Store.db = req.result; resolve(); };
+      req.onsuccess = async () => {
+        Store.db = req.result;
+        try { await Store.migrateLegacy(); } catch (e) { /* legacy records stay readable via fallback */ }
+        Store.ready = true;
+        resolve();
+      };
       req.onerror = () => reject(req.error);
+      req.onblocked = () => reject(new Error("Local storage is blocked by another open tab. Close other Echo Studio tabs and reload."));
     });
   },
-  tx(mode, fn) {
+  migrateLegacy() {
     return new Promise((resolve, reject) => {
-      const t = Store.db.transaction("recordings", mode);
-      const store = t.objectStore("recordings");
-      const out = fn(store);
-      t.oncomplete = () => resolve(out && out._result !== undefined ? out._result : out);
-      t.onerror = () => reject(t.error);
-      t.onabort = () => reject(t.error || new Error("Storage transaction aborted"));
+      const getReq = Store.db.transaction("recordings", "readonly").objectStore("recordings").getAll();
+      getReq.onerror = () => reject(getReq.error);
+      getReq.onsuccess = () => {
+        const legacy = (getReq.result || []).filter((r) => r && r.blob);
+        if (!legacy.length) { resolve(); return; }
+        const t = Store.db.transaction(["recordings", "recordingMeta", "recordingBlobs"], "readwrite");
+        const meta = t.objectStore("recordingMeta"), blobs = t.objectStore("recordingBlobs"), old = t.objectStore("recordings");
+        legacy.forEach((rec) => {
+          meta.put({ id: rec.id, name: rec.name, createdAt: rec.createdAt, duration: rec.duration,
+                     size: rec.size != null ? rec.size : rec.blob.size, ext: rec.ext || "wav" });
+          blobs.put({ id: rec.id, blob: rec.blob });
+          old.delete(rec.id);
+        });
+        t.oncomplete = () => resolve();
+        t.onerror = () => reject(t.error);
+        t.onabort = () => reject(t.error || new Error("Storage migration aborted"));
+      };
     });
   },
   add(rec) {
     return new Promise((resolve, reject) => {
-      const t = Store.db.transaction("recordings", "readwrite");
-      const req = t.objectStore("recordings").add(rec);
-      req.onsuccess = () => resolve(req.result);
+      if (!Store.db) { reject(new Error("Local storage is unavailable.")); return; }
+      const t = Store.db.transaction(["recordingMeta", "recordingBlobs"], "readwrite");
+      const metaReq = t.objectStore("recordingMeta").add({
+        name: rec.name, createdAt: rec.createdAt, duration: rec.duration,
+        size: rec.size != null ? rec.size : rec.blob.size, ext: rec.ext || "wav"
+      });
+      let newId = null;
+      metaReq.onsuccess = () => {
+        newId = metaReq.result;
+        t.objectStore("recordingBlobs").put({ id: newId, blob: rec.blob });
+      };
+      t.oncomplete = () => resolve(newId);
+      t.onerror = () => reject(t.error);
+      t.onabort = () => reject(t.error || new Error("Storage transaction aborted"));
+    });
+  },
+  /* Metadata only — no audio blobs are loaded. */
+  listMeta() {
+    return new Promise((resolve, reject) => {
+      if (!Store.db) { reject(new Error("Local storage is unavailable.")); return; }
+      const req = Store.db.transaction("recordingMeta", "readonly").objectStore("recordingMeta").getAll();
+      req.onerror = () => reject(req.error);
+      req.onsuccess = () => {
+        const meta = req.result || [];
+        /* Rare path: legacy records that could not be migrated still list. */
+        const old = Store.db.transaction("recordings", "readonly").objectStore("recordings").getAll();
+        old.onerror = () => resolve(meta.sort((a, b) => b.createdAt - a.createdAt));
+        old.onsuccess = () => {
+          const known = new Set(meta.map((r) => r.id));
+          (old.result || []).forEach((rec) => {
+            if (rec && rec.blob && !known.has(rec.id)) {
+              meta.push({ id: rec.id, name: rec.name, createdAt: rec.createdAt, duration: rec.duration,
+                          size: rec.size != null ? rec.size : rec.blob.size, ext: rec.ext || "wav" });
+            }
+          });
+          resolve(meta.sort((a, b) => b.createdAt - a.createdAt));
+        };
+      };
+    });
+  },
+  getBlob(id) {
+    return new Promise((resolve, reject) => {
+      if (!Store.db) { reject(new Error("Local storage is unavailable.")); return; }
+      const req = Store.db.transaction("recordingBlobs", "readonly").objectStore("recordingBlobs").get(id);
+      req.onsuccess = () => {
+        if (req.result && req.result.blob) { resolve(req.result.blob); return; }
+        /* Fallback: an unmigrated legacy record. */
+        const old = Store.db.transaction("recordings", "readonly").objectStore("recordings").get(id);
+        old.onsuccess = () => resolve(old.result && old.result.blob ? old.result.blob : null);
+        old.onerror = () => reject(old.error);
+      };
       req.onerror = () => reject(req.error);
     });
   },
-  all() {
+  rename(id, name) {
     return new Promise((resolve, reject) => {
-      const req = Store.db.transaction("recordings", "readonly").objectStore("recordings").getAll();
-      req.onsuccess = () => resolve((req.result || []).sort((a, b) => b.createdAt - a.createdAt));
-      req.onerror = () => reject(req.error);
-    });
-  },
-  put(rec) {
-    return new Promise((resolve, reject) => {
-      const t = Store.db.transaction("recordings", "readwrite");
-      t.objectStore("recordings").put(rec);
+      if (!Store.db) { reject(new Error("Local storage is unavailable.")); return; }
+      const t = Store.db.transaction("recordingMeta", "readwrite");
+      const store = t.objectStore("recordingMeta");
+      const getReq = store.get(id);
+      getReq.onsuccess = () => {
+        if (!getReq.result) { reject(new Error("That recording no longer exists.")); return; }
+        getReq.result.name = name;
+        store.put(getReq.result);
+      };
       t.oncomplete = () => resolve();
       t.onerror = () => reject(t.error);
     });
   },
   remove(id) {
     return new Promise((resolve, reject) => {
-      const t = Store.db.transaction("recordings", "readwrite");
+      if (!Store.db) { reject(new Error("Local storage is unavailable.")); return; }
+      const t = Store.db.transaction(["recordings", "recordingMeta", "recordingBlobs"], "readwrite");
       t.objectStore("recordings").delete(id);
+      t.objectStore("recordingMeta").delete(id);
+      t.objectStore("recordingBlobs").delete(id);
       t.oncomplete = () => resolve();
       t.onerror = () => reject(t.error);
     });
   },
   clear() {
     return new Promise((resolve, reject) => {
-      const t = Store.db.transaction("recordings", "readwrite");
+      if (!Store.db) { reject(new Error("Local storage is unavailable.")); return; }
+      const t = Store.db.transaction(["recordings", "recordingMeta", "recordingBlobs"], "readwrite");
       t.objectStore("recordings").clear();
+      t.objectStore("recordingMeta").clear();
+      t.objectStore("recordingBlobs").clear();
       t.oncomplete = () => resolve();
       t.onerror = () => reject(t.error);
     });
@@ -775,24 +940,28 @@ const Store = {
   duplicated when effects toggle):
 
   mic → inputGain → gateAnalyser(tap)
-                  → gateGain ─┬→ dryGain ────────────────┐
-                              ├→ delay → wetGain ────────┤
-                              │    ↑ feedbackGain ↩      │
-                              └→ reverbIn → dampFilter → convolver → reverbGain ┤
-                                     delay → reverbIn (echoes get a tail too)   │
+                  → gate worklet → gateGain ─┬→ dryGain ────────────────┐
+                                             ├→ delay → wetGain ────────┤
+                                             │    ↑ feedbackGain ↩      │
+                                             └→ reverbIn → dampFilter → convolver → reverbGain ┤
+                                                    delay → delayReverbGain → reverbIn
+                                                    (echo tail, gated by echo on/wet)          │
                                                               master → limiter → analyser ─┬→ monitorGain → speakers
                                                                                          └→ recordDest (MediaRecorder)
 */
 const Engine = {
   ctx: null, stream: null, source: null,
   inputGain: null, gateGain: null, gateAnalyser: null,
-  dryGain: null, delay: null, feedbackGain: null, wetGain: null,
+  dryGain: null, delay: null, feedbackGain: null, wetGain: null, delayReverbGain: null,
   reverbIn: null, dampFilter: null, convolver: null, reverbGain: null,
   master: null, limiter: null, analyser: null, monitorGain: null, recordDest: null,
-  irTimer: null, gateLevel: 1,
+  irTimer: null, irKey: null, gateLevel: 1,
+  gateNode: null, gateModulePromise: null, gateWorkletActive: false, gateParamsKey: "",
+  startPromise: null, intentionalStop: false, lastStartFellBack: false, outputFellBack: false,
+  onMicEnded: null, onCtxState: null,
   vcIn: null, vcOut: null, vcBypass: null, vcWet: null, vcNode: null,
   vcHp: null, vcLp: null, vcPeak: null, vcInserted: false,
-  vcModulePromise: null, vcRestoreTimer: null,
+  vcModulePromise: null, vcEnsurePromise: null, vcRestoreTimer: null, vcChain: Promise.resolve(),
 
   get active() { return !!this.stream; },
 
@@ -805,11 +974,12 @@ const Engine = {
     this.delay = ctx.createDelay(2.0);
     this.feedbackGain = ctx.createGain();
     this.wetGain = ctx.createGain();
+    this.delayReverbGain = ctx.createGain(); this.delayReverbGain.gain.value = 0;
     this.reverbIn = ctx.createGain();
     this.dampFilter = ctx.createBiquadFilter(); this.dampFilter.type = "lowpass";
     this.convolver = ctx.createConvolver();
     this.reverbGain = ctx.createGain();
-    this.master = ctx.createGain(); this.master.gain.value = 0.9;
+    this.master = ctx.createGain(); this.master.gain.value = 0.85;
     this.limiter = ctx.createDynamicsCompressor();
     this.limiter.threshold.value = -6; this.limiter.knee.value = 3;
     this.limiter.ratio.value = 20; this.limiter.attack.value = 0.003; this.limiter.release.value = 0.24;
@@ -824,7 +994,7 @@ const Engine = {
     this.delay.connect(this.feedbackGain); this.feedbackGain.connect(this.delay);
     this.delay.connect(this.wetGain); this.wetGain.connect(this.master);
     this.gateGain.connect(this.reverbIn);
-    this.delay.connect(this.reverbIn);
+    this.delay.connect(this.delayReverbGain); this.delayReverbGain.connect(this.reverbIn);
     this.reverbIn.connect(this.dampFilter); this.dampFilter.connect(this.convolver);
     this.convolver.connect(this.reverbGain); this.reverbGain.connect(this.master);
     this.master.connect(this.limiter);
@@ -857,10 +1027,17 @@ const Engine = {
     }
     return ir;
   },
+  irParamsKey() { return fx.revRoom + "/" + fx.revDecay + "/" + fx.revDamp; },
   scheduleIR() {
+    /* Regenerate only when room/decay/damping actually changed, and only
+       while reverb is on — dragging other sliders must not rebuild the IR. */
+    if (!fx.reverbOn || this.irParamsKey() === this.irKey) return;
     clearTimeout(this.irTimer);
     this.irTimer = setTimeout(() => {
-      if (this.ctx && this.convolver) this.convolver.buffer = this.makeIR();
+      if (this.ctx && this.convolver && fx.reverbOn && this.irParamsKey() !== this.irKey) {
+        this.convolver.buffer = this.makeIR();
+        this.irKey = this.irParamsKey();
+      }
     }, 120);
   },
 
@@ -871,10 +1048,96 @@ const Engine = {
     this.delay.delayTime.setTargetAtTime(fx.echoDelay / 1000, t, 0.03);
     S(this.feedbackGain, fx.echoOn ? (fx.echoFeedback / 100) * 0.92 : 0);
     S(this.wetGain, fx.echoOn ? fx.echoWet / 100 : 0);
-    S(this.dryGain, fx.echoDry / 100);
+    /* Echo tail into the reverb only while echo is on, scaled by wet level. */
+    S(this.delayReverbGain, fx.echoOn ? fx.echoWet / 100 : 0);
+    /* Dry trap fix: with echo off the voice always passes at full level,
+       even if the (disabled) Voice level slider was left at 0. */
+    S(this.dryGain, fx.echoOn ? fx.echoDry / 100 : 1);
     S(this.reverbGain, fx.reverbOn ? fx.revMix / 100 : 0);
     this.dampFilter.frequency.setTargetAtTime(18000 - (fx.revDamp / 100) * 16000, t, 0.05);
     this.scheduleIR();
+    this.applyGateParams();
+  },
+
+  /* ---------- Noise gate (audio thread) ----------
+     The gate runs in an AudioWorklet so it keeps working when the tab is
+     hidden or the screen locks (requestAnimationFrame stops there, the
+     audio thread does not). Falls back to the render-loop gate only in
+     browsers without AudioWorklet. */
+  applyGateParams() {
+    if (!this.gateNode) return;
+    const key = fx.gateOn + "/" + fx.gateThresh + "/" + fx.gateStrength;
+    if (key === this.gateParamsKey) return;
+    this.gateParamsKey = key;
+    this.gateNode.port.postMessage({ enabled: !!fx.gateOn, thresholdDb: fx.gateThresh, strength: fx.gateStrength });
+  },
+  async ensureGateWorklet() {
+    if (this.gateNode) return true;
+    const ctx = this.ctx;
+    if (!ctx || !ctx.audioWorklet || typeof AudioWorkletNode === "undefined") return false;
+    if (!this.gateModulePromise) {
+      const code = `
+        class NoiseGateProcessor extends AudioWorkletProcessor {
+          constructor() {
+            super();
+            this.enabled = true; this.thresholdDb = -45; this.strength = 70;
+            this.env = 0; this.gain = 1;
+            this.port.onmessage = (e) => {
+              const d = e.data || {};
+              if (typeof d.enabled === "boolean") this.enabled = d.enabled;
+              if (typeof d.thresholdDb === "number") this.thresholdDb = Math.max(-60, Math.min(-15, d.thresholdDb));
+              if (typeof d.strength === "number") this.strength = Math.max(0, Math.min(100, d.strength));
+            };
+          }
+          process(inputs, outputs) {
+            const input = inputs[0], output = outputs[0];
+            if (!output.length) return true;
+            const frames = output[0].length;
+            const envAttack = 1 - Math.exp(-1 / (0.005 * sampleRate));
+            const envRelease = 1 - Math.exp(-1 / (0.08 * sampleRate));
+            const openCoef = 1 - Math.exp(-1 / (0.015 * sampleRate));
+            const closeCoef = 1 - Math.exp(-1 / (0.06 * sampleRate));
+            for (let n = 0; n < frames; n++) {
+              let sq = 0;
+              if (input && input.length) {
+                for (let ch = 0; ch < input.length; ch++) { const v = input[ch][n] || 0; sq += v * v; }
+                sq /= input.length;
+              }
+              this.env += (sq > this.env ? envAttack : envRelease) * (sq - this.env);
+              let target = 1;
+              if (this.enabled) {
+                const db = 10 * Math.log10(this.env + 1e-12);
+                if (db < this.thresholdDb) target = 1 - this.strength / 100;
+              }
+              this.gain += (target > this.gain ? openCoef : closeCoef) * (target - this.gain);
+              for (let ch = 0; ch < output.length; ch++) {
+                const src = input && input.length ? input[Math.min(ch, input.length - 1)] : null;
+                output[ch][n] = (src ? src[n] || 0 : 0) * this.gain;
+              }
+            }
+            return true;
+          }
+        }
+        registerProcessor("echo-studio-noise-gate", NoiseGateProcessor);
+      `;
+      const url = URL.createObjectURL(new Blob([code], { type: "application/javascript" }));
+      this.gateModulePromise = ctx.audioWorklet.addModule(url)
+        .then(() => URL.revokeObjectURL(url))
+        .catch((err) => { this.gateModulePromise = null; throw err; });
+    }
+    try { await this.gateModulePromise; } catch (e) { return false; }
+    if (this.gateNode) return true;
+    this.gateNode = new AudioWorkletNode(ctx, "echo-studio-noise-gate", {
+      numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2]
+    });
+    try { this.inputGain.disconnect(this.gateGain); } catch (e) {}
+    this.inputGain.connect(this.gateNode);
+    this.gateNode.connect(this.gateGain);
+    this.gateGain.gain.value = 1;
+    this.gateWorkletActive = true;
+    this.gateParamsKey = "";
+    this.applyGateParams();
+    return true;
   },
 
 
@@ -886,6 +1149,13 @@ const Engine = {
      changer off the existing features behave exactly as before. */
   async ensureVoiceChanger() {
     if (this.vcNode) return true;
+    if (this.vcEnsurePromise) return this.vcEnsurePromise;
+    this.vcEnsurePromise = this._ensureVoiceChanger();
+    try { return await this.vcEnsurePromise; }
+    finally { this.vcEnsurePromise = null; }
+  },
+  async _ensureVoiceChanger() {
+    if (this.vcNode) return true;
     const ctx = this.ctx;
     if (!ctx || !ctx.audioWorklet || typeof AudioWorkletNode === "undefined") return false;
     if (!this.vcModulePromise) {
@@ -893,9 +1163,9 @@ const Engine = {
         class VoiceChangerProcessor extends AudioWorkletProcessor {
           constructor() {
             super();
-            this.pitch = 0; this.robot = 0;
+            this.pitch = 0;
             this.ratio = 1; this.targetRatio = 1;
-            this.phase = 0; this.writePos = 0; this.robotPhase = 0;
+            this.phase = 0; this.writePos = 0;
             this.size = 16384;
             this.buf = [new Float32Array(this.size), new Float32Array(this.size)];
             this.port.onmessage = (e) => {
@@ -904,7 +1174,6 @@ const Engine = {
                 this.pitch = Math.max(-6, Math.min(6, d.pitch));
                 this.targetRatio = Math.pow(2, this.pitch / 12);
               }
-              if (typeof d.robot === "number") this.robot = Math.max(0, Math.min(1, d.robot));
             };
           }
           read(ch, delaySamples) {
@@ -939,8 +1208,6 @@ const Engine = {
                   return { delay: base + delay, gain: w * w };
                 });
               }
-              this.robotPhase += (2 * Math.PI * 45) / sampleRate;
-              const carrier = Math.sin(this.robotPhase);
               for (let ch = 0; ch < output.length; ch++) {
                 const bch = Math.min(ch, 1);
                 let v;
@@ -950,7 +1217,6 @@ const Engine = {
                   v = this.read(bch, taps[0].delay) * taps[0].gain
                     + this.read(bch, taps[1].delay) * taps[1].gain;
                 }
-                if (this.robot > 0) v = v * ((1 - this.robot) + this.robot * carrier * 1.5);
                 output[ch][n] = v;
               }
               this.writePos = (this.writePos + 1) % this.size;
@@ -966,6 +1232,7 @@ const Engine = {
         .catch((err) => { this.vcModulePromise = null; throw err; });
     }
     try { await this.vcModulePromise; } catch (e) { return false; }
+    if (this.vcNode) return true;
     this.vcIn = ctx.createGain();
     this.vcOut = ctx.createGain();
     this.vcBypass = ctx.createGain(); this.vcBypass.gain.value = 1;
@@ -987,17 +1254,27 @@ const Engine = {
   applyVoiceChanger() {
     if (!this.ctx || !this.vcNode) return;
     const t = this.ctx.currentTime;
-    this.vcNode.port.postMessage({ pitch: vc.pitch, robot: vc.robot });
+    this.vcNode.port.postMessage({ pitch: clamp(vc.pitch, -6, 6) });
     this.vcHp.frequency.setTargetAtTime(vc.hp, t, 0.03);
     this.vcLp.frequency.setTargetAtTime(vc.lp, t, 0.03);
     this.vcPeak.frequency.setTargetAtTime(vc.peakFreq, t, 0.03);
     this.vcPeak.gain.setTargetAtTime(vc.peakGain, t, 0.03);
   },
-  async setVoiceChanger(on) {
+  setVoiceChanger(on) {
+    /* Serialize toggles: a quick off-during-load can no longer leave the
+       voice changer actually ON while the UI shows OFF (and vice versa).
+       Each queued step re-checks the latest desired state before acting. */
+    const run = () => this._setVoiceChanger(on);
+    const result = this.vcChain.then(run, run);
+    this.vcChain = result.catch(() => {});
+    return result;
+  },
+  async _setVoiceChanger(on) {
     if (!this.ctx) return true; // applied when the mic starts
     if (on) {
       clearTimeout(this.vcRestoreTimer);
       if (!(await this.ensureVoiceChanger())) return false;
+      if (!vc.on) return true; /* user already toggled back off while loading */
       if (!this.vcInserted) {
         try { this.gateGain.disconnect(this.dryGain); } catch (e) {}
         try { this.gateGain.disconnect(this.delay); } catch (e) {}
@@ -1039,47 +1316,105 @@ const Engine = {
     this.monitorGain.gain.setTargetAtTime(on ? 1 : 0, this.ctx.currentTime, 0.05);
   },
 
-  async start(deviceId) {
+  /* Re-apply the saved output device (e.g. VB-CABLE Input for Discord/Teams)
+     every time audio starts, so it survives reloads. A stale/unplugged
+     device falls back to the default output and clears the saved choice. */
+  async applyOutputDevice() {
+    this.outputFellBack = false;
+    if (!this.ctx || typeof this.ctx.setSinkId !== "function") return;
+    try { await this.ctx.setSinkId(uiPrefs.outId || ""); }
+    catch (e) {
+      if (uiPrefs.outId) { uiPrefs.outId = ""; saveSettings(); this.outputFellBack = true; }
+      try { await this.ctx.setSinkId(""); } catch (e2) { /* default output stays */ }
+    }
+  },
+
+  start(deviceId) {
+    /* In-flight guard: concurrent starts (double-click Record / Start Mic)
+       share one getUserMedia call, so no mic stream can leak. */
+    if (this.startPromise) return this.startPromise;
+    this.startPromise = this._start(deviceId);
+    const clear = () => { this.startPromise = null; };
+    this.startPromise.then(clear, clear);
+    return this.startPromise;
+  },
+  async _start(deviceId) {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       throw new Error("This browser does not support microphone access. Try Chrome or Edge over HTTPS.");
     }
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) throw new Error("The Web Audio API is not supported in this browser.");
-    if (!this.ctx) { this.ctx = new AC(); this.buildGraph(); this.convolver.buffer = this.makeIR(); }
-    if (this.ctx.state === "suspended") await this.ctx.resume();
-    if (this.stream) await this.stopStreamOnly();
-    const constraints = {
+    if (!this.ctx) {
+      this.ctx = new AC(); this.buildGraph();
+      this.convolver.buffer = this.makeIR(); this.irKey = this.irParamsKey();
+      this.ctx.onstatechange = () => { if (this.onCtxState) this.onCtxState(this.ctx.state); };
+    }
+    if (this.ctx.state === "suspended" || this.ctx.state === "interrupted") await this.ctx.resume();
+    await this.ensureGateWorklet(); /* false = render-loop fallback gate */
+    /* Acquire the new stream BEFORE stopping the old one: if the switch
+       fails, the previous microphone keeps working and UI stays in sync. */
+    const constraintsFor = (id) => ({
       audio: {
-        deviceId: deviceId ? { exact: deviceId } : undefined,
+        deviceId: id ? { exact: id } : undefined,
         echoCancellation: false, noiseSuppression: false, autoGainControl: false
       }
-    };
-    this.stream = await navigator.mediaDevices.getUserMedia(constraints);
-    this.source = this.ctx.createMediaStreamSource(this.stream);
+    });
+    this.lastStartFellBack = false;
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia(constraintsFor(deviceId));
+    } catch (err) {
+      if (deviceId && err && (err.name === "OverconstrainedError" || err.name === "NotFoundError")) {
+        /* Saved microphone is gone: clear it and fall back to the default. */
+        uiPrefs.micId = ""; saveSettings(); this.lastStartFellBack = true;
+        stream = await navigator.mediaDevices.getUserMedia(constraintsFor(""));
+      } else throw err;
+    }
+    const oldStream = this.stream, oldSource = this.source;
+    this.stream = stream;
+    this.source = this.ctx.createMediaStreamSource(stream);
     this.source.connect(this.inputGain);
+    if (oldSource) { try { oldSource.disconnect(); } catch (e) {} }
+    if (oldStream) oldStream.getTracks().forEach((tr) => tr.stop());
+    this.intentionalStop = false;
+    stream.getTracks().forEach((tr) => {
+      tr.onended = () => {
+        if (!this.intentionalStop && this.stream === stream && this.onMicEnded) this.onMicEnded();
+      };
+      tr.onmute = () => { if (this.stream === stream && this.onCtxState) this.onCtxState("mic-muted"); };
+      tr.onunmute = () => { if (this.stream === stream && this.onCtxState) this.onCtxState("mic-unmuted"); };
+    });
     this.applyFx();
+    await this.applyOutputDevice();
     if (vc.on && !(await this.setVoiceChanger(true))) vc.on = false;
     this.setMonitoring(uiPrefs.monitoring);
     return this.stream;
   },
   async stopStreamOnly() {
+    this.intentionalStop = true;
     if (this.source) { try { this.source.disconnect(); } catch (e) {} this.source = null; }
     if (this.stream) { this.stream.getTracks().forEach((tr) => tr.stop()); this.stream = null; }
   },
-  async stop() { await this.stopStreamOnly(); },
-
-  /* RMS level (0..1) of the raw input, used by the meter and the gate. */
-  inputLevel(buf) {
-    if (!this.gateAnalyser) return 0;
-    this.gateAnalyser.getFloatTimeDomainData(buf);
-    let sum = 0;
-    for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
-    return Math.sqrt(sum / buf.length);
+  async stop() {
+    if (this.startPromise) { try { await this.startPromise; } catch (e) { /* start failed */ } }
+    await this.stopStreamOnly();
   },
-  /* Noise gate: driven from the render loop. When the input sits below
-     the threshold, gateGain eases toward (1 - strength); speech opens it. */
+
+  /* RMS + peak level (0..1) of the raw input, used by the meter/clip dot. */
+  inputLevel(buf) {
+    if (!this.gateAnalyser) return { rms: 0, peak: 0 };
+    this.gateAnalyser.getFloatTimeDomainData(buf);
+    let sum = 0, peak = 0;
+    for (let i = 0; i < buf.length; i++) {
+      sum += buf[i] * buf[i];
+      const a = Math.abs(buf[i]); if (a > peak) peak = a;
+    }
+    return { rms: Math.sqrt(sum / buf.length), peak };
+  },
+  /* Fallback noise gate for browsers without AudioWorklet only.
+     The normal path is the worklet gate above (audio thread). */
   runGate(rms) {
-    if (!this.ctx) return;
+    if (!this.ctx || this.gateWorkletActive) return;
     const db = 20 * Math.log10(rms + 1e-7);
     let target = 1;
     if (fx.gateOn && db < fx.gateThresh) target = 1 - fx.gateStrength / 100;
@@ -1090,24 +1425,36 @@ const Engine = {
 };
 
 /* ==================== 4. Recorder + WAV export ==================== */
-/* Encode an AudioBuffer as a 16-bit PCM WAV blob. */
+/* Takes longer than this stay in the compact MediaRecorder format instead
+   of being decoded/re-encoded as WAV (memory safety on phones). */
+const WAV_MAX_SECONDS = 600;
+const LONG_TAKE_WARN_SECONDS = 600;
+/* Soft-clip only the top of the range so loud peaks round off instead of
+   hard-clipping in the 16-bit encode. Below 0.85 the signal is untouched. */
+function softClipSample(x) {
+  const a = Math.abs(x);
+  if (a <= 0.85) return x;
+  return Math.sign(x) * (0.85 + 0.15 * Math.tanh((a - 0.85) / 0.15));
+}
+/* Encode an AudioBuffer as a 16-bit PCM WAV blob. Voice is mono, so the
+   WAV is a mono downmix (half the size of the old dual-mono stereo). */
 function bufferToWav(buffer) {
-  const numCh = Math.min(2, buffer.numberOfChannels);
+  const numCh = 1;
+  const srcCh = Math.max(1, buffer.numberOfChannels);
   const rate = buffer.sampleRate;
-  const len = buffer.length * numCh;
-  const pcm = new Int16Array(len);
+  const pcm = new Int16Array(buffer.length);
   const chans = [];
-  for (let c = 0; c < numCh; c++) chans.push(buffer.getChannelData(c));
+  for (let c = 0; c < srcCh; c++) chans.push(buffer.getChannelData(c));
   for (let i = 0; i < buffer.length; i++) {
-    for (let c = 0; c < numCh; c++) {
-      const s = clamp(chans[c][i], -1, 1);
-      pcm[i * numCh + c] = s < 0 ? s * 0x8000 : s * 0x7fff;
-    }
+    let sum = 0;
+    for (let c = 0; c < srcCh; c++) sum += chans[c][i];
+    const s = softClipSample(clamp(sum / srcCh, -1.5, 1.5));
+    pcm[i] = s < 0 ? Math.max(-32768, Math.round(s * 0x8000)) : Math.min(32767, Math.round(s * 0x7fff));
   }
   const bytes = 44 + pcm.length * 2;
   const ab = new ArrayBuffer(bytes);
   const v = new DataView(ab);
-  const wstr = (off, s) => { for (let i = 0; i < s.length; i++) v.setUint8(off + i, s.charCodeAt(i)); };
+  const wstr = (off, str) => { for (let i = 0; i < str.length; i++) v.setUint8(off + i, str.charCodeAt(i)); };
   wstr(0, "RIFF"); v.setUint32(4, bytes - 8, true); wstr(8, "WAVE");
   wstr(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true);
   v.setUint16(22, numCh, true); v.setUint32(24, rate, true);
@@ -1119,8 +1466,8 @@ function bufferToWav(buffer) {
 
 const Recorder = {
   mr: null, chunks: [], state: "idle", // idle | recording | paused
-  startedAt: 0, accumulated: 0, timerInt: null,
-  onTick: null, onState: null,
+  startedAt: 0, accumulated: 0, timerInt: null, stopPromise: null, warnedLong: false,
+  onTick: null, onState: null, onError: null, onLongTake: null,
 
   get elapsed() {
     let e = this.accumulated;
@@ -1133,22 +1480,51 @@ const Recorder = {
     for (const m of candidates) { try { if (MediaRecorder.isTypeSupported(m)) return m; } catch (e) {} }
     return "";
   },
+  _reset() {
+    clearInterval(this.timerInt); this.timerInt = null;
+    this.mr = null; this.chunks = []; this.state = "idle"; this.accumulated = 0;
+    if (this.onState) this.onState("idle");
+  },
   start() {
+    if (this.state !== "idle") throw new Error("A recording is already in progress.");
     if (!("MediaRecorder" in window)) throw new Error("MediaRecorder is not supported in this browser, so recording is unavailable.");
     this.chunks = [];
     const mime = this.pickMime();
-    this.mr = new MediaRecorder(Engine.recordDest.stream, mime ? { mimeType: mime } : undefined);
-    this.mr.ondataavailable = (e) => { if (e.data && e.data.size) this.chunks.push(e.data); };
-    this.accumulated = 0;
-    this.startedAt = performance.now();
+    try {
+      const opts = {};
+      if (mime) opts.mimeType = mime;
+      opts.audioBitsPerSecond = 128000; /* bounds long-take size */
+      try { this.mr = new MediaRecorder(Engine.recordDest.stream, opts); }
+      catch (e) { this.mr = new MediaRecorder(Engine.recordDest.stream, mime ? { mimeType: mime } : undefined); }
+      const mrRef = this.mr;
+      this.mr.ondataavailable = (e) => { if (this.mr === mrRef && e.data && e.data.size) this.chunks.push(e.data); };
+      this.mr.onerror = (e) => {
+        const msg = (e && e.error && e.error.message) || "The recorder reported an error.";
+        this._reset();
+        if (this.onError) this.onError(new Error("Recording stopped because of an error: " + msg));
+      };
+      this.accumulated = 0;
+      this.warnedLong = false;
+      this.startedAt = performance.now();
+      this.mr.start(250);
+    } catch (err) {
+      this._reset();
+      throw err;
+    }
     this.state = "recording";
-    this.mr.start(250);
-    this.timerInt = setInterval(() => { if (this.onTick) this.onTick(this.elapsed); }, 200);
+    this.timerInt = setInterval(() => {
+      const e = this.elapsed;
+      if (!this.warnedLong && e >= LONG_TAKE_WARN_SECONDS) {
+        this.warnedLong = true;
+        if (this.onLongTake) this.onLongTake(e);
+      }
+      if (this.onTick) this.onTick(e);
+    }, 200);
     if (this.onState) this.onState(this.state);
   },
   pause() {
     if (this.mr && this.state === "recording") {
-      this.mr.pause();
+      try { this.mr.pause(); } catch (e) { if (this.onError) this.onError(e); return; }
       this.accumulated += (performance.now() - this.startedAt) / 1000;
       this.state = "paused";
       if (this.onState) this.onState(this.state);
@@ -1156,34 +1532,46 @@ const Recorder = {
   },
   resume() {
     if (this.mr && this.state === "paused") {
-      this.mr.resume();
+      try { this.mr.resume(); } catch (e) { if (this.onError) this.onError(e); return; }
       this.startedAt = performance.now();
       this.state = "recording";
       if (this.onState) this.onState(this.state);
     }
   },
   stop() {
-    return new Promise((resolve) => {
-      if (!this.mr) { resolve(null); return; }
-      const duration = this.elapsed;
-      const mime = this.mr.mimeType || "audio/webm";
-      clearInterval(this.timerInt);
-      this.mr.onstop = async () => {
-        this.state = "idle"; this.mr = null;
-        if (this.onState) this.onState("idle");
-        const raw = new Blob(this.chunks, { type: mime });
-        this.chunks = [];
+    if (this.stopPromise) return this.stopPromise;
+    if (!this.mr || this.state === "idle") { this._reset(); return Promise.resolve(null); }
+    const mr = this.mr;
+    const duration = this.elapsed;
+    const mime = mr.mimeType || "audio/webm";
+    clearInterval(this.timerInt); this.timerInt = null;
+    this.stopPromise = new Promise((resolve) => {
+      let settled = false;
+      const finish = async () => {
+        if (settled) return; settled = true;
+        const chunks = this.chunks;
+        this._reset();
+        this.stopPromise = null;
+        const raw = new Blob(chunks, { type: mime });
         if (!raw.size) { resolve(null); return; }
-        /* Prefer WAV: decode the take and re-encode as PCM WAV. */
         let blob = raw, ext = mime.includes("mp4") ? "m4a" : (mime.includes("ogg") ? "ogg" : "webm");
-        try {
-          const abuf = await Engine.ctx.decodeAudioData(await raw.arrayBuffer());
-          blob = bufferToWav(abuf); ext = "wav";
-        } catch (e) { /* keep the MediaRecorder format */ }
+        /* Prefer WAV for normal takes; long takes stay compact so the
+           decode/re-encode cannot exhaust phone memory. */
+        if (duration <= WAV_MAX_SECONDS) {
+          try {
+            const abuf = await Engine.ctx.decodeAudioData(await raw.arrayBuffer());
+            blob = bufferToWav(abuf); ext = "wav";
+          } catch (e) { /* keep the MediaRecorder format */ }
+        }
         resolve({ blob, ext, duration });
       };
-      try { this.mr.stop(); } catch (e) { resolve(null); }
+      mr.onstop = finish;
+      try { mr.stop(); }
+      catch (e) { finish(); /* salvage whatever chunks arrived */ }
+      /* Safety net: never leave the UI stuck waiting for onstop. */
+      setTimeout(finish, 4000);
     });
+    return this.stopPromise;
   }
 };
 function takeName() {
@@ -1192,16 +1580,22 @@ function takeName() {
   return "Echo Studio " + d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) +
     " " + p(d.getHours()) + "-" + p(d.getMinutes()) + "-" + p(d.getSeconds());
 }
+/* Unicode-aware: Urdu/Arabic recording names survive instead of becoming ".wav". */
 function takeFilename(name, ext) {
-  return name.replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-").toLowerCase() + "." + ext;
+  const cleanExt = String(ext || "wav").replace(/[^a-z0-9]/gi, "").toLowerCase() || "wav";
+  const base = String(name || "")
+    .replace(/[^\p{L}\p{N}\- ]+/gu, "")
+    .trim().replace(/\s+/g, "-").toLowerCase();
+  return (base || "echo-studio-recording") + "." + cleanExt;
 }
 
 /* ==================== 5. App / UI ==================== */
 const els = {};
-["statusPill","statusText","wave","waveIdle","timer","timerLabel","lastTake","meterFill","clipDot",
+["statusPill","statusText","wave","waveIdle","timer","timerLabel","lastTake","meter","meterFill","clipDot",
  "recBtn","recLabel","pauseBtn","pauseLabel","pauseIcon","micBtn","micLabel","monitorToggle","monitorWarn",
  "presetRow","libList","storageLine","storageFill","player","scrim","drawer","micSelect","outSelect","outNote",
- "monitorDefault","themeDark","themeLight"].forEach((id) => els[id] = $(id));
+ "monitorDefault","themeDark","themeLight","takeDownload","settingsBtn","drawerClose","resetFxBtn","clearLibBtn"]
+ .forEach((id) => els[id] = $(id));
 
 const SLIDERS = [
   { id: "echoDelay",    key: "echoDelay",    fmt: (v) => v + " ms" },
@@ -1232,15 +1626,28 @@ function refreshStatus() {
   else if (Engine.active) setStatus("live", "Microphone active");
   else setStatus("", "Ready");
 }
+function setBodyDisabled(body, disabled) {
+  body.classList.toggle("disabled", disabled);
+  body.setAttribute("aria-disabled", disabled ? "true" : "false");
+  if ("inert" in body) body.inert = disabled;
+  body.querySelectorAll("input, button, select, a").forEach((c) => { c.disabled = disabled; });
+}
+function syncPresetChips() {
+  document.querySelectorAll(".preset-chip, .chip-indicator[data-preset]").forEach((c) => {
+    const active = c.dataset.preset === uiPrefs.preset;
+    c.classList.toggle("active", active);
+    if (c.tagName === "BUTTON") c.setAttribute("aria-pressed", active ? "true" : "false");
+  });
+}
 function syncFxUI() {
   SLIDERS.forEach((s) => { $(s.id).value = fx[s.key]; $(s.id + "Val").textContent = s.fmt(fx[s.key]); });
-  TOGGLES.forEach((t) => { $(t.id).checked = !!fx[t.key]; $(t.body).classList.toggle("disabled", !fx[t.key]); });
-  document.querySelectorAll(".preset-chip").forEach((c) => c.classList.toggle("active", c.dataset.preset === uiPrefs.preset));
+  TOGGLES.forEach((t) => { $(t.id).checked = !!fx[t.key]; setBodyDisabled($(t.body), !fx[t.key]); });
+  syncPresetChips();
 }
 function markCustom() {
   if (uiPrefs.preset !== "Custom") {
     uiPrefs.preset = "Custom";
-    document.querySelectorAll(".preset-chip").forEach((c) => c.classList.toggle("active", c.dataset.preset === "Custom"));
+    syncPresetChips();
   }
 }
 function applyPreset(name) {
@@ -1250,30 +1657,80 @@ function applyPreset(name) {
 }
 
 /* ---------- microphone ---------- */
-async function startMic() {
-  els.micBtn.disabled = true;
-  try {
-    await Engine.start(uiPrefs.micId || "");
-    els.micLabel.textContent = "Stop Mic";
-    els.micBtn.classList.add("active");
-    els.waveIdle.style.display = "none";
-    syncVcUI();
-    refreshStatus();
-    refreshDevices();
-    toast("Microphone is live. Effects are applied in real time.");
-  } catch (err) {
-    handleMicError(err);
-  } finally { els.micBtn.disabled = false; }
-}
-async function stopMic() {
-  if (Recorder.state !== "idle") return;
-  await Engine.stop();
-  els.micLabel.textContent = "Start Mic";
-  els.micBtn.classList.remove("active");
-  els.waveIdle.style.display = "";
-  els.meterFill.style.width = "0%";
+let micStartPromise = null;
+function syncMicUI() {
+  const active = Engine.active;
+  els.micLabel.textContent = active ? "Stop Mic" : "Start Mic";
+  els.micBtn.classList.toggle("active", active);
+  els.micBtn.setAttribute("aria-label", active ? "Stop microphone" : "Start microphone");
+  els.waveIdle.style.display = active ? "none" : "";
+  if (!active) {
+    els.meterFill.style.transform = "scaleX(0)";
+    els.meter.setAttribute("aria-valuenow", "0");
+    els.clipDot.classList.remove("hot");
+    stopLoop();
+    drawIdleWave();
+  }
   refreshStatus();
 }
+function startMic() {
+  if (micStartPromise) return micStartPromise;
+  micStartPromise = (async () => {
+    /* Disable transport while the mic starts: no double-start, no leak. */
+    els.micBtn.disabled = true;
+    els.recBtn.disabled = true;
+    try {
+      await Engine.start(uiPrefs.micId || "");
+      syncMicUI();
+      syncVcUI();
+      startLoop();
+      refreshDevices();
+      if (Engine.lastStartFellBack) toast("Your saved microphone was not found, so the default microphone is being used.");
+      if (Engine.outputFellBack) { toast("Your saved output device was not found, so the default output is being used."); refreshDevices(); }
+      toast("Microphone is live. Effects are applied in real time.");
+      return true;
+    } catch (err) {
+      handleMicError(err);
+      syncMicUI(); /* resync after a failed switch/start */
+      return false;
+    } finally {
+      els.micBtn.disabled = false;
+      els.recBtn.disabled = !("MediaRecorder" in window);
+      micStartPromise = null;
+    }
+  })();
+  return micStartPromise;
+}
+async function stopMic() {
+  if (Recorder.state !== "idle") {
+    toast("Stop the recording first, then stop the microphone.");
+    return;
+  }
+  await Engine.stop();
+  syncMicUI();
+}
+/* Mic unplugged / permission revoked / audio interrupted (H7). */
+Engine.onMicEnded = async () => {
+  toast("The microphone was disconnected. " + (Recorder.state !== "idle" ? "Your take is being saved." : ""), true);
+  if (Recorder.state !== "idle") await stopAndSaveTake();
+  await Engine.stop();
+  syncMicUI();
+};
+Engine.onCtxState = (state) => {
+  if (state === "interrupted" || state === "suspended") {
+    if (Engine.active) {
+      setStatus("", "Audio interrupted");
+      toast("Audio was interrupted (for example by a phone call). Tap Record, or stop and restart the microphone.", true);
+    }
+  } else if (state === "mic-muted") {
+    toast("The microphone is muted by the system or another app.", true);
+  } else if (state === "running" || state === "mic-unmuted") {
+    refreshStatus();
+  }
+};
+window.addEventListener("beforeunload", (e) => {
+  if (Recorder.state !== "idle") { e.preventDefault(); e.returnValue = ""; }
+});
 function handleMicError(err) {
   let msg = "Microphone error: " + (err && err.message ? err.message : err);
   if (err && (err.name === "NotAllowedError" || err.name === "SecurityError")) {
@@ -1284,55 +1741,99 @@ function handleMicError(err) {
     msg = "The microphone is busy or unavailable. Close other apps using it and try again.";
   }
   toast(msg, true);
-  setStatus("", "Ready");
+  refreshStatus();
 }
 els.micBtn.addEventListener("click", () => { Engine.active ? stopMic() : startMic(); });
 
 /* ---------- transport ---------- */
-els.recBtn.addEventListener("click", async () => {
-  if (Recorder.state !== "idle") {
-    els.recBtn.disabled = true;
-    const take = await Recorder.stop();
-    els.recBtn.disabled = false;
-    els.recBtn.classList.remove("is-rec");
-    els.recLabel.textContent = "Record";
-    els.pauseBtn.disabled = true;
-    els.timer.classList.remove("recording");
-    refreshStatus();
-    if (take) {
-      const rec = { name: takeName(), createdAt: Date.now(), duration: take.duration, size: take.blob.size, ext: take.ext, blob: take.blob };
-      try {
-        rec.id = await Store.add(rec);
-        els.lastTake.textContent = "Last take: " + fmtTime(take.duration) + " · " + fmtSize(take.blob.size) + " · " + take.ext.toUpperCase();
-        toast("Recording saved to your library.");
-        renderLibrary(); updateStorageLine();
-      } catch (e) { toast("Could not save the recording: " + e.message, true); }
-    } else {
-      toast("That take was empty — nothing was saved.", true);
-    }
+let takeDownloadUrl = null;
+function offerTakeDownload(take) {
+  if (takeDownloadUrl) URL.revokeObjectURL(takeDownloadUrl);
+  takeDownloadUrl = URL.createObjectURL(take.blob);
+  els.takeDownload.href = takeDownloadUrl;
+  els.takeDownload.download = takeFilename(takeName(), take.ext);
+  els.takeDownload.classList.add("show");
+}
+function hideTakeDownload() {
+  els.takeDownload.classList.remove("show");
+  if (takeDownloadUrl) { URL.revokeObjectURL(takeDownloadUrl); takeDownloadUrl = null; }
+}
+els.takeDownload.addEventListener("click", () => setTimeout(hideTakeDownload, 4000));
+
+async function stopAndSaveTake() {
+  els.recBtn.disabled = true;
+  let take = null;
+  try { take = await Recorder.stop(); }
+  catch (e) { toast("Could not finish the recording: " + e.message, true); }
+  els.recBtn.disabled = !("MediaRecorder" in window);
+  els.recBtn.classList.remove("is-rec");
+  els.recBtn.setAttribute("aria-label", "Start recording");
+  els.recLabel.textContent = "Record";
+  els.pauseBtn.disabled = true;
+  els.pauseLabel.textContent = "Pause";
+  els.timer.classList.remove("recording");
+  refreshStatus();
+  if (!take) {
+    toast("That take was empty — nothing was saved.", true);
     return;
   }
+  const rec = { name: takeName(), createdAt: Date.now(), duration: take.duration, size: take.blob.size, ext: take.ext, blob: take.blob };
+  try {
+    if (!Store.ready) throw new Error("Local storage is unavailable in this browser.");
+    rec.id = await Store.add(rec);
+    hideTakeDownload();
+    els.lastTake.textContent = "Last take: " + fmtTime(take.duration) + " · " + fmtSize(take.blob.size) + " · " + take.ext.toUpperCase();
+    toast("Recording saved to your library.");
+    renderLibrary(); updateStorageLine(); notifyLibraryChanged();
+    requestPersistentStorage();
+  } catch (e) {
+    /* Never lose a take silently: offer an immediate download. */
+    offerTakeDownload(take);
+    els.lastTake.textContent = "Last take: " + fmtTime(take.duration) + " · " + fmtSize(take.blob.size) + " · " + take.ext.toUpperCase() + " (not saved)";
+    toast("Could not save the recording (" + e.message + "). Use the “Download this take” button so you do not lose it.", true);
+  }
+}
+els.recBtn.addEventListener("click", async () => {
+  if (Recorder.state !== "idle") { await stopAndSaveTake(); return; }
   if (!Engine.active) {
-    const ok = await startMic().then(() => Engine.active).catch(() => false);
+    const ok = await startMic();
     if (!ok) return;
   }
+  if (!Store.ready) {
+    toast("Local storage is unavailable, so this take cannot be saved to the library. You will be offered a download when you stop.", true);
+  }
   try {
+    hideTakeDownload();
     Recorder.start();
     els.recBtn.classList.add("is-rec");
+    els.recBtn.setAttribute("aria-label", "Stop recording");
     els.recLabel.textContent = "Stop";
     els.pauseBtn.disabled = false;
     els.pauseLabel.textContent = "Pause";
     els.timer.classList.add("recording");
     refreshStatus();
-  } catch (e) { toast(e.message, true); }
+  } catch (e) { toast(e.message, true); refreshStatus(); }
 });
 els.pauseBtn.addEventListener("click", () => {
   if (Recorder.state === "recording") { Recorder.pause(); els.pauseLabel.textContent = "Resume"; }
   else if (Recorder.state === "paused") { Recorder.resume(); els.pauseLabel.textContent = "Pause"; }
+  els.pauseBtn.setAttribute("aria-label", Recorder.state === "paused" ? "Resume recording" : "Pause recording");
   refreshStatus();
 });
 Recorder.onTick = (sec) => { els.timer.textContent = fmtTime(sec); };
 Recorder.onState = (st) => { if (st === "idle") els.timer.textContent = "00:00"; refreshStatus(); };
+Recorder.onError = (err) => {
+  els.recBtn.classList.remove("is-rec");
+  els.recBtn.setAttribute("aria-label", "Start recording");
+  els.recLabel.textContent = "Record";
+  els.pauseBtn.disabled = true;
+  els.timer.classList.remove("recording");
+  toast(err.message, true);
+  refreshStatus();
+};
+Recorder.onLongTake = () => {
+  toast("This take is over 10 minutes. It will save in a compact format (not WAV) to protect phone memory — keep going if you wish.");
+};
 
 /* ---------- monitoring ---------- */
 function setMonitoring(on, silent) {
@@ -1356,89 +1857,113 @@ SLIDERS.forEach((s) => {
 TOGGLES.forEach((t) => {
   $(t.id).addEventListener("change", () => {
     fx[t.key] = $(t.id).checked;
-    $(t.body).classList.toggle("disabled", !fx[t.key]);
+    setBodyDisabled($(t.body), !fx[t.key]);
     markCustom(); Engine.applyFx(); saveSettings();
   });
 });
 (function buildPresets() {
-  Object.keys(PRESETS).concat(["Custom"]).forEach((name) => {
+  Object.keys(PRESETS).forEach((name) => {
     const b = document.createElement("button");
     b.type = "button"; b.className = "preset-chip"; b.dataset.preset = name; b.textContent = name;
-    b.addEventListener("click", () => { if (name !== "Custom") applyPreset(name); });
+    b.setAttribute("aria-pressed", "false");
+    b.addEventListener("click", () => applyPreset(name));
     els.presetRow.appendChild(b);
   });
+  /* "Custom" is a state indicator, not a button. */
+  const ind = document.createElement("span");
+  ind.className = "chip-indicator"; ind.dataset.preset = "Custom"; ind.textContent = "Custom";
+  ind.title = "Lights up when you move a slider yourself";
+  els.presetRow.appendChild(ind);
 })();
 
 
 /* ---------- voice changer wiring (separate from effects) ---------- */
 function syncVcUI() {
   $("vcOn").checked = !!vc.on;
-  $("vcBody").classList.toggle("disabled", !vc.on);
+  setBodyDisabled($("vcBody"), !vc.on);
   $("vcPitch").value = vc.pitch;
   $("vcPitchVal").textContent = (vc.pitch > 0 ? "+" : "") + vc.pitch + " semitones";
-  document.querySelectorAll(".vc-chip").forEach((c) => c.classList.toggle("active", c.dataset.vcpreset === vc.preset));
+  document.querySelectorAll(".vc-chip, .chip-indicator[data-vcpreset]").forEach((c) => {
+    const active = c.dataset.vcpreset === vc.preset;
+    c.classList.toggle("active", active);
+    if (c.tagName === "BUTTON") c.setAttribute("aria-pressed", active ? "true" : "false");
+  });
 }
 (function buildVcPresets() {
-  Object.keys(VC_PRESETS).concat(["Custom"]).forEach((name) => {
+  Object.keys(VC_PRESETS).forEach((name) => {
     const b = document.createElement("button");
     b.type = "button"; b.className = "vc-chip"; b.dataset.vcpreset = name; b.textContent = name;
+    b.setAttribute("aria-pressed", "false");
     b.addEventListener("click", () => {
-      if (name === "Custom") return;
       vc = Object.assign(vc, VC_PRESETS[name], { preset: name });
       syncVcUI(); Engine.applyVoiceChanger(); saveVcSettings();
     });
     $("vcPresetRow").appendChild(b);
   });
+  const ind = document.createElement("span");
+  ind.className = "chip-indicator"; ind.dataset.vcpreset = "Custom"; ind.textContent = "Custom";
+  ind.title = "Lights up when you move the pitch slider yourself";
+  $("vcPresetRow").appendChild(ind);
 })();
 $("vcOn").addEventListener("change", async () => {
   vc.on = $("vcOn").checked;
+  const desired = vc.on;
   syncVcUI();
   if (!Engine.ctx) {
-    toast(vc.on ? "Voice changer on — it will apply when the microphone starts." : "Voice changer off.");
+    toast(desired ? "Voice changer on — it will apply when the microphone starts." : "Voice changer off.");
     return;
   }
-  const ok = await Engine.setVoiceChanger(vc.on);
+  const ok = await Engine.setVoiceChanger(desired);
+  if (vc.on !== desired) return; /* a newer toggle superseded this one */
   if (!ok) {
     vc.on = false; syncVcUI();
     toast("Voice changer is not supported in this browser — everything else works as before.", true);
     return;
   }
-  toast(vc.on ? "Voice changer on. Echo and reverb still apply on top." : "Voice changer off — back to your normal voice.");
+  syncVcUI();
+  toast(desired ? "Voice changer on. Echo and reverb still apply on top." : "Voice changer off — back to your normal voice.");
 });
 $("vcPitch").addEventListener("input", () => {
-  vc.pitch = Number($("vcPitch").value);
+  vc.pitch = clamp(Number($("vcPitch").value), -6, 6);
   vc.preset = "Custom";
   syncVcUI(); Engine.applyVoiceChanger(); saveVcSettings();
 });
 
-/* ---------- render loop: waveform, meter, gate ---------- */
+/* ---------- render loop: waveform + meter (gate is in the worklet) ---------- */
 const waveCtx = els.wave.getContext("2d");
 const gateBuf = new Float32Array(512);
 const waveBuf = new Float32Array(2048);
-let clipUntil = 0;
+let clipUntil = 0, rafId = null, meterShown = -1;
+let waveAccent = "#2fbf9b", waveLine = "#26302b";
+function refreshWaveColors() {
+  const cs = getComputedStyle(document.documentElement);
+  waveAccent = cs.getPropertyValue("--accent").trim() || waveAccent;
+  waveLine = cs.getPropertyValue("--line").trim() || waveLine;
+}
 function drawIdleWave() {
   const w = els.wave.width, h = els.wave.height;
   waveCtx.clearRect(0, 0, w, h);
-  waveCtx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--line") || "#26302b";
+  waveCtx.strokeStyle = waveLine;
   waveCtx.lineWidth = 1.5;
   waveCtx.beginPath(); waveCtx.moveTo(0, h / 2); waveCtx.lineTo(w, h / 2); waveCtx.stroke();
 }
 function loop() {
-  requestAnimationFrame(loop);
+  rafId = requestAnimationFrame(loop);
   if (!Engine.active || !Engine.analyser) return;
-  const rms = Engine.inputLevel(gateBuf);
-  Engine.runGate(rms);
-  const db = 20 * Math.log10(rms + 1e-7);
+  const level = Engine.inputLevel(gateBuf);
+  Engine.runGate(level.rms); /* no-op when the worklet gate is active */
+  const db = 20 * Math.log10(level.rms + 1e-7);
   const pct = clamp(((db + 60) / 60) * 100, 0, 100);
-  els.meterFill.style.width = pct.toFixed(1) + "%";
-  if (db > -1.5) clipUntil = performance.now() + 700;
+  els.meterFill.style.transform = "scaleX(" + (pct / 100).toFixed(3) + ")";
+  const rounded = Math.round(pct);
+  if (rounded !== meterShown) { meterShown = rounded; els.meter.setAttribute("aria-valuenow", String(rounded)); }
+  /* Peak-based clip detection: transients light it, not just loud RMS. */
+  if (level.peak >= 0.99) clipUntil = performance.now() + 700;
   els.clipDot.classList.toggle("hot", performance.now() < clipUntil);
-  /* waveform */
   const w = els.wave.width, h = els.wave.height;
   Engine.analyser.getFloatTimeDomainData(waveBuf);
-  const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#2fbf9b";
   waveCtx.clearRect(0, 0, w, h);
-  waveCtx.lineWidth = 2; waveCtx.strokeStyle = accent;
+  waveCtx.lineWidth = 2; waveCtx.strokeStyle = waveAccent;
   waveCtx.beginPath();
   const step = Math.ceil(waveBuf.length / w);
   for (let x = 0; x < w; x++) {
@@ -1448,6 +1973,8 @@ function loop() {
   }
   waveCtx.stroke();
 }
+function startLoop() { if (rafId === null) rafId = requestAnimationFrame(loop); }
+function stopLoop() { if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; } }
 function fitCanvas() {
   const r = els.wave.getBoundingClientRect();
   const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -1458,22 +1985,63 @@ function fitCanvas() {
 window.addEventListener("resize", fitCanvas);
 
 /* ---------- library ---------- */
-let playingId = null, playingUrl = null;
-function stopPlayback() {
-  els.player.pause();
-  if (playingUrl) { URL.revokeObjectURL(playingUrl); playingUrl = null; }
-  playingId = null;
-  document.querySelectorAll(".play-btn").forEach((b) => { b.innerHTML = playIcon; });
-}
+let playingId = null, playingUrl = null, libRenderGen = 0;
 const playIcon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>';
 const pauseIconSm = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+/* Keep other open tabs in sync so a stale tab cannot resurrect recordings. */
+const libChannel = ("BroadcastChannel" in window) ? new BroadcastChannel("echo-studio-library") : null;
+function notifyLibraryChanged() { if (libChannel) libChannel.postMessage("changed"); }
+if (libChannel) libChannel.onmessage = () => { renderLibrary(); updateStorageLine(); };
+
+function syncPlayButtons() {
+  document.querySelectorAll(".play-btn").forEach((b) => {
+    const id = Number(b.dataset.id);
+    const isCurrent = id === playingId;
+    const isPlaying = isCurrent && !els.player.paused && !els.player.ended;
+    b.innerHTML = isPlaying ? pauseIconSm : playIcon;
+    b.setAttribute("aria-label", (isPlaying ? "Pause " : (isCurrent ? "Resume " : "Play ")) + (b.dataset.name || "recording"));
+    const item = b.closest(".rec-item");
+    if (item) {
+      const prog = item.querySelector(".prog");
+      if (prog) prog.style.display = isCurrent ? "block" : "none";
+    }
+  });
+}
+function stopPlayback() {
+  playingId = null;
+  els.player.pause();
+  els.player.removeAttribute("src");
+  if (playingUrl) { URL.revokeObjectURL(playingUrl); playingUrl = null; }
+  syncPlayButtons();
+}
+els.player.addEventListener("play", syncPlayButtons);
+els.player.addEventListener("pause", syncPlayButtons);
 els.player.addEventListener("ended", stopPlayback);
+els.player.addEventListener("error", () => {
+  if (playingId !== null) toast("Playback failed for that recording.", true);
+  stopPlayback();
+});
+els.player.addEventListener("timeupdate", () => {
+  if (playingId === null || !els.player.duration) return;
+  const btn = document.querySelector('.play-btn[data-id="' + playingId + '"]');
+  const fill = btn && btn.closest(".rec-item") && btn.closest(".rec-item").querySelector(".prog i");
+  if (fill) fill.style.width = (els.player.currentTime / els.player.duration * 100) + "%";
+});
 
 async function renderLibrary() {
+  const gen = ++libRenderGen; /* race guard: only the latest render wins */
+  let recs = [];
+  try { recs = await Store.listMeta(); }
+  catch (e) {
+    if (gen !== libRenderGen) return;
+    els.libList.innerHTML = '<div class="empty-state">Local storage is unavailable in this browser, so recordings cannot be saved between visits.</div>';
+    els.clearLibBtn.disabled = true;
+    return;
+  }
+  if (gen !== libRenderGen) return;
   const list = els.libList;
   list.innerHTML = "";
-  let recs = [];
-  try { recs = await Store.all(); } catch (e) { /* storage unavailable */ }
+  els.clearLibBtn.disabled = recs.length === 0;
   if (!recs.length) {
     list.innerHTML = '<div class="empty-state">No recordings yet. Press the red button, recite, and your take will appear here.</div>';
     return;
@@ -1481,9 +2049,9 @@ async function renderLibrary() {
   recs.forEach((rec) => {
     const item = document.createElement("div");
     item.className = "rec-item";
-    const ext = rec.ext || (rec.blob && rec.blob.type.includes("wav") ? "wav" : "webm");
+    const ext = rec.ext || "wav";
     item.innerHTML =
-      '<button class="play-btn" aria-label="Play recording">' + playIcon + "</button>" +
+      '<button class="play-btn">' + playIcon + "</button>" +
       '<div class="rec-meta"><div class="rec-name"></div>' +
       '<div class="rec-sub">' + fmtDate(rec.createdAt) + " · " + fmtTime(rec.duration) + " · " + fmtSize(rec.size) + " · " + ext.toUpperCase() + "</div>" +
       '<div class="prog"><i></i></div><div class="rename-slot"></div></div>' +
@@ -1493,30 +2061,42 @@ async function renderLibrary() {
       '<button class="mini-btn danger del">Delete</button></div>';
     item.querySelector(".rec-name").textContent = rec.name;
     const playBtn = item.querySelector(".play-btn");
-    const prog = item.querySelector(".prog"), progFill = item.querySelector(".prog i");
+    playBtn.dataset.id = rec.id;
+    playBtn.dataset.name = rec.name;
 
     playBtn.addEventListener("click", async () => {
-      if (playingId === rec.id) { stopPlayback(); prog.style.display = "none"; return; }
+      if (playingId === rec.id) {
+        /* True pause/resume: position and object URL are kept. */
+        if (els.player.paused) {
+          try { await els.player.play(); } catch (e) { toast("Playback failed: " + e.message, true); }
+        } else els.player.pause();
+        syncPlayButtons();
+        return;
+      }
+      let blob = null;
+      try { blob = await Store.getBlob(rec.id); }
+      catch (e) { toast("Could not load that recording: " + e.message, true); return; }
+      if (!blob) { toast("That recording's audio is missing from local storage.", true); return; }
       stopPlayback();
       playingId = rec.id;
-      playingUrl = URL.createObjectURL(rec.blob);
+      playingUrl = URL.createObjectURL(blob);
       els.player.src = playingUrl;
-      if (uiPrefs.outId && els.player.setSinkId) { try { await els.player.setSinkId(uiPrefs.outId); } catch (e) {} }
-      els.player.play().catch((e) => toast("Playback failed: " + e.message, true));
-      playBtn.innerHTML = pauseIconSm;
-      prog.style.display = "block";
-      const tick = () => {
-        if (playingId !== rec.id) return;
-        if (els.player.duration) progFill.style.width = (els.player.currentTime / els.player.duration * 100) + "%";
-        if (!els.player.paused && !els.player.ended) requestAnimationFrame(tick);
-        else if (els.player.ended) { prog.style.display = "none"; }
-      };
-      tick();
+      if (uiPrefs.outId && els.player.setSinkId) {
+        try { await els.player.setSinkId(uiPrefs.outId); }
+        catch (e) { uiPrefs.outId = ""; saveSettings(); refreshDevices(); }
+      }
+      try { await els.player.play(); }
+      catch (e) { toast("Playback failed: " + e.message, true); stopPlayback(); return; }
+      syncPlayButtons();
     });
 
-    item.querySelector(".dl").addEventListener("click", () => {
+    item.querySelector(".dl").addEventListener("click", async () => {
+      let blob = null;
+      try { blob = await Store.getBlob(rec.id); }
+      catch (e) { toast("Could not load that recording: " + e.message, true); return; }
+      if (!blob) { toast("That recording's audio is missing from local storage.", true); return; }
       const a = document.createElement("a");
-      const url = URL.createObjectURL(rec.blob);
+      const url = URL.createObjectURL(blob);
       a.href = url; a.download = takeFilename(rec.name, ext);
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 4000);
@@ -1525,10 +2105,12 @@ async function renderLibrary() {
     const delBtn = item.querySelector(".del");
     delBtn.addEventListener("click", async () => {
       if (delBtn.dataset.confirm) {
-        if (playingId === rec.id) stopPlayback();
-        await Store.remove(rec.id);
-        toast("Recording deleted.");
-        renderLibrary(); updateStorageLine();
+        try {
+          if (playingId === rec.id) stopPlayback();
+          await Store.remove(rec.id);
+          toast("Recording deleted.");
+          renderLibrary(); updateStorageLine(); notifyLibraryChanged();
+        } catch (e) { toast("Could not delete the recording: " + e.message, true); }
       } else {
         delBtn.dataset.confirm = "1"; delBtn.textContent = "Tap again to delete"; delBtn.classList.add("confirm");
         setTimeout(() => { delete delBtn.dataset.confirm; delBtn.textContent = "Delete"; delBtn.classList.remove("confirm"); }, 3000);
@@ -1547,10 +2129,11 @@ async function renderLibrary() {
       save.addEventListener("click", async () => {
         const name = input.value.trim();
         if (!name) { toast("Name cannot be empty.", true); return; }
-        rec.name = name;
-        await Store.put(rec);
-        renderLibrary();
-        toast("Recording renamed.");
+        try {
+          await Store.rename(rec.id, name);
+          renderLibrary(); notifyLibraryChanged();
+          toast("Recording renamed.");
+        } catch (e) { toast("Could not rename the recording: " + e.message, true); }
       });
       cancel.addEventListener("click", () => { slot.innerHTML = ""; });
       input.addEventListener("keydown", (e) => { if (e.key === "Enter") save.click(); if (e.key === "Escape") slot.innerHTML = ""; });
@@ -1561,21 +2144,29 @@ async function renderLibrary() {
 
     list.appendChild(item);
   });
+  syncPlayButtons(); /* playback icon/progress survive re-renders */
 }
 async function updateStorageLine() {
   let used = 0;
-  try { const recs = await Store.all(); used = recs.reduce((a, r) => a + (r.size || 0), 0); } catch (e) {}
+  try { const recs = await Store.listMeta(); used = recs.reduce((a, r) => a + (r.size || 0), 0); } catch (e) {}
   if (navigator.storage && navigator.storage.estimate) {
     try {
       const est = await navigator.storage.estimate();
       const quota = est.quota || 0;
-      els.storageLine.textContent = "Storage: " + fmtSize(used) + " in recordings" + (quota ? " · " + fmtSize(quota) + " available on this device" : "");
+      els.storageLine.textContent = "Storage: " + fmtSize(used) + " in recordings" +
+        (quota ? " · browser storage quota for this site is about " + fmtSize(quota) : "");
       els.storageFill.style.width = quota ? clamp(used / quota * 100, 0, 100) + "%" : "0%";
       return;
     } catch (e) {}
   }
   els.storageLine.textContent = "Storage: " + fmtSize(used) + " in recordings (stored in this browser)";
   els.storageFill.style.width = "0%";
+}
+let persistRequested = false;
+async function requestPersistentStorage() {
+  if (persistRequested || !navigator.storage || !navigator.storage.persist) return;
+  persistRequested = true;
+  try { await navigator.storage.persist(); } catch (e) { /* best effort */ }
 }
 
 /* ---------- devices & settings ---------- */
@@ -1588,13 +2179,22 @@ async function refreshDevices() {
     const fill = (sel, list, cur, fallback) => {
       sel.innerHTML = "";
       const o = document.createElement("option"); o.value = ""; o.textContent = fallback; sel.appendChild(o);
+      let found = !cur;
       list.forEach((d, i) => {
+        if (!d.deviceId) return;
         const op = document.createElement("option");
         op.value = d.deviceId; op.textContent = d.label || ("Device " + (i + 1));
         sel.appendChild(op);
+        if (d.deviceId === cur) found = true;
       });
+      if (cur && !found) {
+        /* Saved device is not listed yet (names/ids hide until permission):
+           keep the selection visible instead of silently reverting. */
+        const op = document.createElement("option");
+        op.value = cur; op.textContent = "Saved device (start the mic to refresh the list)";
+        sel.appendChild(op);
+      }
       sel.value = cur || "";
-      if (sel.value !== (cur || "")) sel.value = "";
     };
     fill(els.micSelect, mics, uiPrefs.micId, "Default microphone");
     fill(els.outSelect, outs, uiPrefs.outId, "Default output");
@@ -1602,9 +2202,19 @@ async function refreshDevices() {
 }
 els.micSelect.addEventListener("change", async () => {
   uiPrefs.micId = els.micSelect.value; saveSettings();
-  if (Engine.active && Recorder.state === "idle") {
-    try { await Engine.start(uiPrefs.micId || ""); toast("Microphone switched."); }
-    catch (e) { handleMicError(e); }
+  if (Recorder.state !== "idle") {
+    toast("Microphone choice saved — it will apply after this recording stops.");
+    return;
+  }
+  if (Engine.active) {
+    try {
+      await Engine.start(uiPrefs.micId || "");
+      syncMicUI();
+      if (Engine.lastStartFellBack) { toast("That microphone was not found, so the default microphone is being used."); refreshDevices(); }
+      else toast("Microphone switched.");
+    } catch (e) { handleMicError(e); syncMicUI(); refreshDevices(); }
+  } else {
+    toast("Microphone choice saved.");
   }
 });
 els.outSelect.addEventListener("change", async () => {
@@ -1614,7 +2224,7 @@ els.outSelect.addEventListener("change", async () => {
     try { await Engine.ctx.setSinkId(uiPrefs.outId || ""); applied = true; } catch (e) {}
   }
   if (els.player.setSinkId) { try { await els.player.setSinkId(uiPrefs.outId || ""); applied = true; } catch (e) {} }
-  toast(applied ? "Output device applied." : "Output saved. This browser applies it to playback only where supported.");
+  toast(applied ? "Output device applied and saved." : "Output saved. It will be applied when audio starts, where the browser supports it.");
 });
 if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
   navigator.mediaDevices.addEventListener("devicechange", refreshDevices);
@@ -1624,6 +2234,9 @@ function applyTheme() {
   document.documentElement.setAttribute("data-theme", uiPrefs.theme);
   els.themeDark.classList.toggle("active", uiPrefs.theme === "dark");
   els.themeLight.classList.toggle("active", uiPrefs.theme === "light");
+  els.themeDark.setAttribute("aria-pressed", uiPrefs.theme === "dark" ? "true" : "false");
+  els.themeLight.setAttribute("aria-pressed", uiPrefs.theme === "light" ? "true" : "false");
+  refreshWaveColors();
   if (!Engine.active) drawIdleWave();
 }
 els.themeDark.addEventListener("click", () => { uiPrefs.theme = "dark"; applyTheme(); saveSettings(); });
@@ -1632,33 +2245,68 @@ els.monitorDefault.addEventListener("change", () => {
   uiPrefs.monitorDefault = els.monitorDefault.checked; saveSettings();
   toast(uiPrefs.monitorDefault ? "Monitoring will turn on when the mic starts." : "Monitoring default off.");
 });
-$("resetFxBtn").addEventListener("click", () => {
+els.resetFxBtn.addEventListener("click", () => {
   fx = Object.assign({}, DEFAULTS);
   uiPrefs.preset = "Naat Studio";
-  syncFxUI(); Engine.applyFx(); saveSettings();
-  toast("Effect settings reset to defaults.");
+  /* Also reset voice-changer pitch/preset to the Deep default, without
+     switching the voice changer on or off. */
+  const wasOn = vc.on;
+  vc = Object.assign(vc, VC_PRESETS[VC_DEFAULT_PRESET], { preset: VC_DEFAULT_PRESET, on: wasOn });
+  syncFxUI(); syncVcUI();
+  Engine.applyFx(); Engine.applyVoiceChanger();
+  saveSettings(); saveVcSettings();
+  toast("Effect settings reset to defaults, including voice-changer pitch (" + (wasOn ? "still on" : "still off") + ").");
 });
-$("clearLibBtn").addEventListener("click", async () => {
-  const btn = $("clearLibBtn");
+els.clearLibBtn.addEventListener("click", async () => {
+  const btn = els.clearLibBtn;
+  if (btn.disabled) return;
   if (!btn.dataset.confirm) {
     btn.dataset.confirm = "1"; btn.textContent = "Tap again to delete ALL recordings";
     setTimeout(() => { delete btn.dataset.confirm; btn.textContent = "Clear recording library"; }, 3500);
     return;
   }
   delete btn.dataset.confirm; btn.textContent = "Clear recording library";
-  stopPlayback();
-  await Store.clear();
-  renderLibrary(); updateStorageLine();
-  toast("Recording library cleared.");
+  try {
+    stopPlayback();
+    await Store.clear();
+    renderLibrary(); updateStorageLine(); notifyLibraryChanged();
+    toast("Recording library cleared.");
+  } catch (e) { toast("Could not clear the library: " + e.message, true); }
 });
 
-/* ---------- drawer ---------- */
-function openDrawer() { els.drawer.classList.add("show"); els.scrim.classList.add("show"); refreshDevices(); }
-function closeDrawer() { els.drawer.classList.remove("show"); els.scrim.classList.remove("show"); }
-$("settingsBtn").addEventListener("click", openDrawer);
-$("drawerClose").addEventListener("click", closeDrawer);
+/* ---------- drawer (dialog) ---------- */
+let drawerReturnFocus = null;
+function drawerIsOpen() { return els.drawer.classList.contains("show"); }
+function openDrawer() {
+  drawerReturnFocus = document.activeElement;
+  els.drawer.classList.add("show"); els.scrim.classList.add("show");
+  els.settingsBtn.setAttribute("aria-expanded", "true");
+  document.querySelectorAll("header, main").forEach((el) => { if ("inert" in el) el.inert = true; });
+  refreshDevices();
+  els.drawerClose.focus();
+}
+function closeDrawer() {
+  if (!drawerIsOpen()) return;
+  els.drawer.classList.remove("show"); els.scrim.classList.remove("show");
+  els.settingsBtn.setAttribute("aria-expanded", "false");
+  document.querySelectorAll("header, main").forEach((el) => { if ("inert" in el) el.inert = false; });
+  if (drawerReturnFocus && drawerReturnFocus.focus) drawerReturnFocus.focus();
+  drawerReturnFocus = null;
+}
+els.settingsBtn.addEventListener("click", openDrawer);
+els.drawerClose.addEventListener("click", closeDrawer);
 els.scrim.addEventListener("click", closeDrawer);
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeDrawer(); });
+document.addEventListener("keydown", (e) => {
+  if (!drawerIsOpen()) return;
+  if (e.key === "Escape") { closeDrawer(); return; }
+  if (e.key !== "Tab") return;
+  const focusables = Array.from(els.drawer.querySelectorAll("button, select, input, a[href]"))
+    .filter((el) => !el.disabled && el.getClientRects().length > 0);
+  if (!focusables.length) return;
+  const first = focusables[0], last = focusables[focusables.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+});
 
 /* ---------- init ---------- */
 (async function init() {
@@ -1679,12 +2327,14 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeDrawe
     await Store.open();
     renderLibrary(); updateStorageLine();
   } catch (e) {
-    els.libList.innerHTML = '<div class="empty-state">Local storage is unavailable in this browser, so recordings cannot be saved between visits.</div>';
+    els.libList.innerHTML = '<div class="empty-state">Local storage is unavailable in this browser, so recordings cannot be saved between visits. You will be offered a download after each take.</div>';
+    els.clearLibBtn.disabled = true;
   }
   refreshDevices();
+  refreshWaveColors();
   fitCanvas();
   drawIdleWave();
-  requestAnimationFrame(loop);
+  /* Render loop starts only while the microphone is active. */
 })();
     </script>
   </body>
