@@ -400,7 +400,9 @@
           --m-mint: #AAEDDF; --m-on-mint: #003730; --m-pink: #FFF0F1; --m-pink-2: #FEE9EB;
           --m-card: #FFFFFF; --m-outline: #DDBFC3;
         }
-        body { background: var(--bg); font-size: 14px; padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+        body { background: var(--bg); font-size: 14px; padding-bottom: calc(84px + env(safe-area-inset-bottom)); overflow-x: clip; }
+        #mStudio .fx-section, #mStudio .m-card { max-width: 100%; overflow: hidden; }
+        #mStudio .fx-body { max-width: 100%; }
         main { padding: 12px 16px 24px; max-width: 560px; }
         /* header */
         header { background: var(--bg); backdrop-filter: none; border-bottom: 1px solid var(--line-soft); }
@@ -444,7 +446,7 @@
         .m-tab[aria-selected="true"] { background: var(--m-primary); color: var(--m-on-primary); }
         /* presets */
         .m-presets-title { font-size: 18px; font-weight: 800; margin: 2px 0 12px; }
-        #mStudio .preset-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+        #mStudio .preset-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
         #mStudio .preset-chip, #mStudio .vc-chip, #mStudio .chip-indicator {
           justify-content: center; text-align: center; border-radius: 999px; padding: 12px 6px;
           background: var(--m-card); border: 1px solid var(--m-outline); color: var(--text);
@@ -454,7 +456,7 @@
           background: var(--m-primary); border-color: var(--m-primary); color: var(--m-on-primary);
         }
         /* gain + monitor/noise grid */
-        .m-gain-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; align-items: stretch; }
+        .m-gain-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 12px; margin-bottom: 14px; align-items: stretch; }
         .m-gain-grid .m-card { margin-bottom: 0; }
         .m-side-stack { display: flex; flex-direction: column; gap: 12px; }
         .m-side-stack .m-card { flex: 1; }
@@ -478,15 +480,16 @@
         .switch-row .lbl { font-size: 16px; font-weight: 800; }
         .switch-row .hint { font-size: 13px; color: var(--text-2); }
         /* dials */
-        #echoBody, #reverbBody { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 4px; }
-        #mStudio .ctl { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 6px 2px; gap: 4px; }
+        #echoBody, #reverbBody { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 4px; }
+        #echoBody .ctl:nth-child(4) { grid-column: 1 / -1; max-width: 180px; width: 100%; margin: 0 auto; }
+        #mStudio .ctl { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 6px 2px; gap: 4px; min-width: 0; max-width: 100%; }
         #mStudio .ctl label { order: 3; font-size: 13px; font-weight: 800; color: var(--text); }
         #mStudio .ctl .val { order: 2; background: var(--m-pink-2); color: var(--text); border-radius: 999px; padding: 3px 12px; font-size: 13px; min-width: 0; text-align: center; }
         #mStudio .ctl .tip { order: 6; font-size: 11px; }
-        #mStudio .ctl input[type="range"] { order: 5; width: 100%; accent-color: var(--accent); height: 36px; }
+        #mStudio .ctl input[type="range"] { order: 5; width: 100%; min-width: 0; accent-color: var(--accent); height: 36px; }
         .m-dial-wrap { order: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; }
         .m-dial {
-          --p: 0; --a: -135deg; width: 76px; height: 76px; border-radius: 50%; position: relative; cursor: pointer; touch-action: none;
+          --p: 0; --a: -135deg; width: min(76px, 21vw); height: min(76px, 21vw); border-radius: 50%; position: relative; cursor: pointer; touch-action: none;
           background: conic-gradient(from 225deg, var(--accent) calc(var(--p) * 270deg), var(--m-pink-2) 0deg 270deg, transparent 270deg);
           -webkit-mask: radial-gradient(circle, transparent 58%, #000 59%); mask: radial-gradient(circle, transparent 58%, #000 59%);
         }
@@ -494,9 +497,9 @@
         .m-dial-needle { position: absolute; left: 50%; top: 50%; width: 3px; height: 20px; border-radius: 2px; background: var(--m-primary-text); transform-origin: 50% 100%; transform: translate(-50%, -100%) rotate(var(--a)); }
         .m-dial-big .m-dial { width: 104px; height: 104px; }
         .m-dial-big .m-dial-face { inset: 18px; }
-        .m-step-row { order: 4; display: flex !important; align-items: center; gap: 8px; }
-        .m-step { width: 36px; height: 36px; min-height: 36px; border-radius: 50%; border: none; background: var(--m-pink-2); color: var(--text); font-size: 18px; font-weight: 800; cursor: pointer; display: grid; place-items: center; padding: 0; }
-        .m-range { font-size: 11.5px; color: var(--text-2); font-family: ui-monospace, monospace; min-width: 44px; }
+        .m-step-row { order: 4; display: flex !important; align-items: center; gap: 4px; max-width: 100%; }
+        .m-step { width: 32px; height: 32px; min-height: 32px; flex: none; border-radius: 50%; border: none; background: var(--m-pink-2); color: var(--text); font-size: 18px; font-weight: 800; cursor: pointer; display: grid; place-items: center; padding: 0; }
+        .m-range { font-size: 10.5px; color: var(--text-2); font-family: ui-monospace, monospace; min-width: 0; white-space: nowrap; }
         /* gain card */
         #mGainSlot .fx-section { border: none; box-shadow: none; padding: 0; margin: 0; background: transparent; }
         #mGainSlot .fx-head h3 { font-size: 16px; }
@@ -506,7 +509,7 @@
         #gateBody .ctl { align-items: stretch; text-align: left; }
         #gateBody .ctl label { order: 0; } #gateBody .ctl .val { order: 0; align-self: flex-start; }
         /* devices */
-        .m-devices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .m-devices { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 12px; }
         .m-devices .field { margin: 0; }
         .m-devices .field label { text-transform: none; letter-spacing: 0; font-size: 14px; font-weight: 800; color: var(--text); }
         .m-devices .field select { background: var(--m-pink); border: 1px solid var(--m-outline); border-radius: 14px; font-size: 16px; padding: 12px 10px; color: var(--text); }
@@ -519,22 +522,22 @@
         .m-active-badge { background: var(--m-mint); color: var(--m-on-mint); font-weight: 800; border-radius: 999px; padding: 7px 16px; font-size: 13.5px; }
         /* record bar */
         .m-record-bar { background: var(--m-card); border: 1px solid var(--m-outline); border-radius: 24px; padding: 14px 16px; box-shadow: var(--shadow); position: sticky; bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 30; }
-        .m-record-row { display: flex; align-items: center; gap: 12px; }
+        .m-record-row { display: flex; align-items: center; gap: 8px; }
         .m-rec-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--text-3); flex: none; }
         .m-record-bar.is-rec .m-rec-dot { background: var(--red); animation: pulse 1.2s ease-in-out infinite; }
         .m-rec-text { flex: 1; min-width: 0; }
-        .m-rec-state { font-size: 12px; font-weight: 800; letter-spacing: 0.07em; color: var(--text-2); text-transform: uppercase; }
+        .m-rec-state { font-size: 11px; white-space: nowrap; font-weight: 800; letter-spacing: 0.07em; color: var(--text-2); text-transform: uppercase; }
         #mRecordBar .timer-row { margin: 0; display: block; }
-        #mRecordBar .timer { font-size: 26px; font-weight: 700; }
+        #mRecordBar .timer { font-size: 21px; font-weight: 700; white-space: nowrap; }
         #mRecordBar .timer.recording { color: var(--m-primary-text); }
         #mRecordBar .timer-label { text-align: left; }
         #timerLabel { display: none; }
         #mRecordBar .transport { margin: 0; flex-wrap: nowrap; gap: 8px; }
         #mRecordBar .transport-labels { display: none; }
-        #mRecordBar .rec-btn { width: 72px; height: 72px; background: var(--m-primary); box-shadow: 0 10px 24px rgba(108,0,42,0.30); flex: none; }
+        #mRecordBar .rec-btn { width: 62px; height: 62px; background: var(--m-primary); box-shadow: 0 10px 24px rgba(108,0,42,0.30); flex: none; }
         #mRecordBar .rec-btn.is-rec { background: var(--m-card); border: 3px solid var(--m-primary); }
         #mRecordBar .rec-btn.is-rec .rec-square { background: var(--m-primary); }
-        #mRecordBar .side-btn { min-width: 48px; height: 48px; padding: 0 10px; border-radius: 999px; background: var(--m-pink); border-color: var(--m-outline); color: var(--text); }
+        #mRecordBar .side-btn { min-width: 42px; height: 44px; padding: 0 8px; border-radius: 999px; background: var(--m-pink); border-color: var(--m-outline); color: var(--text); }
         #mRecordBar .side-btn span { display: none; }
         #mRecordBar .side-btn.active { background: var(--m-mint); color: var(--m-on-mint); border-color: transparent; }
         #takeDownload { margin-top: 12px; border-radius: 999px; background: var(--m-primary); border-color: var(--m-primary); color: var(--m-on-primary); }
